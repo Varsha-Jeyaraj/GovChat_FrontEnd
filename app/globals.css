@@ -1,26 +1,170 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #172554;
+  --on-primary: #ffffff;
+  --primary-container: #eff0ff;
+  --on-primary-container: #071747;
+  --secondary: #2563eb;
+  --on-secondary: #ffffff;
+  --secondary-container: #eef0ff;
+  --on-secondary-container: #00174b;
+  --accent: #d6a84f;
+  --on-accent: #271900;
+  --accent-container: #ffefd7;
+  --on-accent-container: #412d00;
+  --background: #f8fafc;
+  --on-background: #172033;
+  --surface: #ffffff;
+  --on-surface: #172033;
+  --surface-container-low: #f8fafc;
+  --surface-container: #f1f5f9;
+  --surface-container-high: #e2e8f0;
+  --on-surface-variant: #64748b;
+  --outline: #94a3b8;
+  --outline-variant: #e2e8f0;
+  --success: #15803d;
+  --on-success: #ffffff;
+  --success-container: #dcfce7;
+  --on-success-container: #14532d;
+  --warning: #b45309;
+  --on-warning: #ffffff;
+  --warning-container: #fef3c7;
+  --on-warning-container: #78350f;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #410002;
+  --calm-surface: #fdfaf3;
+  --calm-border: #e9d8b4;
+  --calm-text: #4b3812;
+  --border: #e2e8f0;
+  --ring: #2563eb;
+}
+
+.civic-theme-dark {
+  --primary: #3b82f6;
+  --on-primary: #ffffff;
+  --primary-container: #1e293b;
+  --on-primary-container: #dbeafe;
+  --secondary: #60a5fa;
+  --on-secondary: #0f172a;
+  --secondary-container: #1e3a8a;
+  --on-secondary-container: #dbeafe;
+  --accent: #e5b863;
+  --on-accent: #1f1400;
+  --accent-container: #3b2d12;
+  --on-accent-container: #fde68a;
+  --background: #0b1120;
+  --on-background: #f1f5f9;
+  --surface: #111827;
+  --on-surface: #f1f5f9;
+  --surface-container-low: #0f172a;
+  --surface-container: #1e293b;
+  --surface-container-high: #334155;
+  --on-surface-variant: #94a3b8;
+  --outline: #475569;
+  --outline-variant: #1e293b;
+  --success: #22c55e;
+  --on-success: #052e16;
+  --success-container: #064e3b;
+  --on-success-container: #bbf7d0;
+  --warning: #f59e0b;
+  --on-warning: #271900;
+  --warning-container: #451a03;
+  --on-warning-container: #fde68a;
+  --error: #f87171;
+  --on-error: #450a0a;
+  --error-container: #450a0a;
+  --on-error-container: #fecaca;
+  --calm-surface: #1d1b14;
+  --calm-border: #5c4b22;
+  --calm-text: #fde68a;
+  --border: #1e293b;
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-container: var(--accent-container);
+  --color-on-accent-container: var(--on-accent-container);
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-on-background: var(--on-background);
+  --color-foreground: var(--on-background);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-muted-foreground: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+
+  --font-display: var(--font-display), var(--font-noto), "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  --font-headline: var(--font-display), var(--font-noto), "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  --font-title: var(--font-sans), var(--font-noto), "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  --font-body: var(--font-sans), var(--font-noto), "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  --font-sans: var(--font-sans), var(--font-noto), "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  --font-label: var(--font-sans), var(--font-noto), "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Multilingual script optimization for Sinhala and Tamil Unicode rendering */
+:lang(si),
+.font-si {
+  font-family: var(--font-sinhala), var(--font-noto), var(--font-sans), sans-serif;
+  line-height: 1.65;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:lang(ta),
+.font-ta {
+  font-family: var(--font-tamil), var(--font-noto), var(--font-sans), sans-serif;
+  line-height: 1.65;
+}
+
+/* Citizen-friendly large typography mode for accessibility */
+.citizen-large-text {
+  font-size: 112.5%;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

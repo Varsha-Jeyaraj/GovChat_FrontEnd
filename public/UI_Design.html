@@ -1,0 +1,2867 @@
+<!-- LankaSavi — Welcome & Language Hub -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaSavi — Welcome &amp; Language Hub</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#172554',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#EFF0FF',
+                        'on-primary-container': '#071747',
+                        'secondary': '#2563EB',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#EEF0FF',
+                        'on-secondary-container': '#00174B',
+                        'accent': '#D6A84F',
+                        'on-accent': '#271900',
+                        'accent-container': '#FFEFD7',
+                        'on-accent-container': '#412D00',
+                        'background': '#F8FAFC',
+                        'on-background': '#172033',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#172033',
+                        'surface-container-low': '#F8FAFC',
+                        'surface-container': '#F1F5F9',
+                        'surface-container-high': '#E2E8F0',
+                        'on-surface-variant': '#64748B',
+                        'outline': '#94A3B8',
+                        'outline-variant': '#E2E8F0',
+                        'success': '#15803D',
+                        'on-success': '#FFFFFF',
+                        'success-container': '#DCFCE7',
+                        'on-success-container': '#14532D',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#78350F',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FFDAD6',
+                        'on-error-container': '#410002',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Noto+Sans+Sinhala:wght@400;500;600&amp;family=Noto+Sans+Tamil:wght@400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :lang(si),
+        .font-si {
+            font-family: "Noto Sans Sinhala", "Instrument Sans", sans-serif;
+        }
+
+        :lang(ta),
+        .font-ta {
+            font-family: "Noto Sans Tamil", "Instrument Sans", sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body antialiased">
+    <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Collapsible Left Sidebar -->
+        <aside id="sidebar"
+            class="hidden md:flex w-72 shrink-0 bg-surface border-r border-outline-variant flex-col justify-between min-h-[1024px] transition-transform duration-surface-enter ease-surface-enter"
+            data-stitch-vh="min-h-[1024px]===min-h-screen">
+            <div class="flex flex-col gap-gutter-md p-gutter-md">
+                <!-- Brand & Collapse -->
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <a href="#" class="flex items-center gap-gutter-sm">
+                        <span
+                            class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center border border-accent/60">
+                            <i data-lucide="landmark" class="w-5 h-5 text-accent" aria-hidden="true"></i>
+                        </span>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="title-md"
+                                class="font-headline text-title-md text-primary leading-none">LankaSavi</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">Public Info AI</span>
+                        </div>
+                    </a>
+                    <button type="button" id="toggle-sidebar-btn" aria-label="Collapse sidebar"
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+                        <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <!-- New Chat Button -->
+                <!-- COMPONENT: button-with-icon -->
+                <button data-component-id="button-with-icon" data-component-type="button"
+                    data-component-variant="with-icon" type="button" id="new-chat-sidebar-btn"
+                    class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-primary text-on-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary transition-colors duration-state-change ease-state-change">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">New chat</span>
+                </button>
+
+                <!-- Search Conversations -->
+                <!-- COMPONENT: input-field-icon -->
+                <label data-component-id="input-field-icon" data-component-type="input-field"
+                    data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+                    <span class="sr-only">Search conversations</span>
+                    <div class="relative flex items-center">
+                        <span aria-hidden="true"
+                            class="absolute left-3 text-on-surface-variant pointer-events-none flex items-center">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </span>
+                        <input type="search" placeholder="Search conversations..."
+                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low pl-9 pr-3 py-2 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:bg-surface focus:ring-2 focus:ring-secondary/20">
+                    </div>
+                </label>
+
+                <!-- Recent Conversations -->
+                <nav aria-label="Conversation history" class="flex flex-col gap-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Today</span>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                            <i data-lucide="message-square" class="w-4 h-4 text-on-surface-variant shrink-0"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">NIC one-day
+                                renewal documents</span>
+                        </a>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                            <i data-lucide="message-square" class="w-4 h-4 text-on-surface-variant shrink-0"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate font-si"
+                                lang="si">ගොවි සහනාධාර වැඩසටහන</span>
+                        </a>
+                    </div>
+
+                    <div class="flex flex-col gap-gutter-xs">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Yesterday</span>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                            <i data-lucide="bookmark" class="w-4 h-4 text-accent shrink-0" aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Saved: UGC
+                                2026 Cut-off Marks</span>
+                        </a>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                            <i data-lucide="message-square" class="w-4 h-4 text-on-surface-variant shrink-0"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate font-ta"
+                                lang="ta">ஓட்டுநர் உரிமம் புதுப்பித்தல்</span>
+                        </a>
+                    </div>
+
+                    <!-- Explore Topics -->
+                    <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Explore topics</span>
+                        <div class="grid grid-cols-1 gap-0.5">
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="building-2" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Government
+                                    Services</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="scale" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Laws &amp;
+                                    Gazettes</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="heart-pulse" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Health</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="graduation-cap" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Education</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="trending-up" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Economy</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="sprout" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Agriculture</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="train-front" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Transport</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                                <i data-lucide="compass" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Heritage</span>
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer: Preferences & User Profile -->
+            <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <button type="button"
+                        class="flex items-center gap-gutter-xs px-2 py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                        <i data-lucide="globe" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Language</span>
+                    </button>
+                    <button type="button"
+                        class="flex items-center gap-gutter-xs px-2 py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                        <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+                    </button>
+                </div>
+                <div
+                    class="flex items-center gap-gutter-sm p-2 rounded-md bg-surface-container-low border border-outline-variant">
+                    <div
+                        class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0">
+                        NP</div>
+                    <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="label-md"
+                            class="font-label text-label-md text-on-surface truncate">Nimali Perera</span>
+                        <span data-design-text-token="body-sm"
+                            class="font-body text-body-sm text-on-surface-variant truncate">Colombo • Citizen</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+            <!-- Top Header Bar -->
+            <header
+                class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                    <button type="button" id="expand-sidebar-btn" aria-label="Open sidebar"
+                        class="hidden w-9 h-9 rounded-full items-center justify-center text-on-surface-variant hover:bg-surface-container">
+                        <i data-lucide="panel-left-open" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <span data-design-text-token="title-md"
+                        class="font-title text-title-md text-on-surface truncate">New citizen inquiry</span>
+                    <span
+                        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">Sources synced 2h ago</span>
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                    <!-- Header Language Switcher -->
+                    <div role="group" aria-label="Select language"
+                        class="inline-flex items-center p-0.5 rounded-full bg-surface-container border border-outline-variant">
+                        <button type="button" data-lang="en"
+                            class="lang-btn px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors">EN</button>
+                        <button type="button" data-lang="si"
+                            class="lang-btn px-3 py-1 rounded-full text-on-surface hover:text-primary font-label text-label-sm font-si transition-colors">සිං</button>
+                        <button type="button" data-lang="ta"
+                            class="lang-btn px-3 py-1 rounded-full text-on-surface hover:text-primary font-label text-label-sm font-ta transition-colors">தமி</button>
+                    </div>
+                    <button type="button" aria-label="Start new conversation"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+                        <i data-lucide="square-pen" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+                        <span data-design-text-token="label-md" class="hidden md:inline">New chat</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Scrollable Content -->
+            <main id="chat-scroll-area"
+                class="flex-1 flex flex-col justify-between px-gutter-lg py-gutter-xl max-w-4xl w-full mx-auto gap-gutter-xl">
+
+                <!-- Welcome Hero + Language Selector + Suggested Questions -->
+                <div id="welcome-view" class="flex flex-col gap-gutter-xl">
+
+                    <!-- Hero Section -->
+                    <section class="flex flex-col items-center text-center gap-gutter-md pt-gutter-md">
+                        <div
+                            class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-accent-container text-on-accent-container border border-accent/40">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-on-accent-container"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified Sri Lankan
+                                Public Sources</span>
+                        </div>
+                        <h1 id="hero-title" data-design-text-token="display-lg"
+                            class="font-display text-display-lg text-primary text-balance max-w-2xl">
+                            Your trusted guide to Sri Lanka.
+                        </h1>
+                        <p id="hero-subtitle" data-design-text-token="body-lg"
+                            class="font-body text-body-lg text-on-surface-variant text-pretty max-w-2xl">
+                            Ask anything about Sri Lankan public services, laws, education, healthcare and more. Get
+                            clear answers backed by reliable sources.
+                        </p>
+
+                        <!-- Three Prominent Language Options -->
+                        <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+                            <!-- COMPONENT: chip-filter-selected -->
+                            <button data-component-id="chip-filter-selected" data-component-type="chip"
+                                data-component-variant="filter" aria-pressed="true" type="button" data-lang="en"
+                                class="hero-lang-btn inline-flex items-center gap-gutter-sm px-5 py-2.5 rounded-full bg-primary text-on-primary border border-primary transition-colors duration-state-change">
+                                <span data-design-text-token="label-lg" class="font-label text-label-lg">English</span>
+                            </button>
+                            <!-- COMPONENT: chip-action -->
+                            <button data-component-id="chip-action" data-component-type="chip"
+                                data-component-variant="action" aria-pressed="false" type="button" data-lang="si"
+                                class="hero-lang-btn inline-flex items-center gap-gutter-sm px-5 py-2.5 rounded-full bg-surface text-on-surface border border-outline-variant hover:border-secondary hover:bg-primary-container transition-colors duration-state-change">
+                                <span data-design-text-token="label-lg" class="font-label text-label-lg font-si"
+                                    lang="si">සිංහල</span>
+                            </button>
+                            <button data-component-id="chip-action" data-component-type="chip"
+                                data-component-variant="action" aria-pressed="false" type="button" data-lang="ta"
+                                class="hero-lang-btn inline-flex items-center gap-gutter-sm px-5 py-2.5 rounded-full bg-surface text-on-surface border border-outline-variant hover:border-secondary hover:bg-primary-container transition-colors duration-state-change">
+                                <span data-design-text-token="label-lg" class="font-label text-label-lg font-ta"
+                                    lang="ta">தமிழ்</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 8 Suggested Question Cards -->
+                    <section aria-labelledby="suggested-heading" class="flex flex-col gap-gutter-md">
+                        <div class="flex items-center justify-between">
+                            <h2 id="suggested-heading" data-design-text-token="title-md"
+                                class="font-title text-title-md text-on-surface">Popular citizen questions</h2>
+                            <span data-design-text-token="body-sm"
+                                class="font-body text-body-sm text-on-surface-variant">Click any question to
+                                start</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm items-stretch">
+                            <!-- Card 1: Government Services -->
+                            <button type="button" data-question="What documents do I need to renew my NIC?"
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                        <i data-lucide="id-card" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Government Services</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">What
+                                    documents do I need to renew my NIC?</p>
+                            </button>
+
+                            <!-- Card 2: Education -->
+                            <button type="button" data-question="When will university applications open?"
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Education</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">When
+                                    will university applications open?</p>
+                            </button>
+
+                            <!-- Card 3: Healthcare -->
+                            <button type="button" data-question="How can I find a government hospital near me?"
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                        <i data-lucide="hospital" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Healthcare</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">How
+                                    can I find a government hospital near me?</p>
+                            </button>
+
+                            <!-- Card 4: Laws & Regulations -->
+                            <button type="button" data-question="Explain the latest changes to traffic regulations."
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                        <i data-lucide="scale" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Laws &amp; Regulations</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                                    Explain the latest changes to traffic regulations.</p>
+                            </button>
+
+                            <!-- Card 5: Agriculture -->
+                            <button type="button" data-question="What government support is available for farmers?"
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                        <i data-lucide="sprout" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Agriculture</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">What
+                                    government support is available for farmers?</p>
+                            </button>
+
+                            <!-- Card 6: Transport -->
+                            <button type="button" data-question="How do I apply for a driving licence?"
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                        <i data-lucide="car" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Transport</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">How
+                                    do I apply for a driving licence?</p>
+                            </button>
+
+                            <!-- Card 7: Economy -->
+                            <button type="button" data-question="What is the current inflation rate in Sri Lanka?"
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                        <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Economy</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">What
+                                    is the current inflation rate in Sri Lanka?</p>
+                            </button>
+
+                            <!-- Card 8: Heritage -->
+                            <button type="button" data-question="Tell me about the history of the Jaffna Fort."
+                                class="suggestion-card h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm hover:border-secondary hover:bg-primary-container/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                <div class="flex items-center gap-gutter-sm">
+                                    <span
+                                        class="w-8 h-8 rounded-DEFAULT bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+                                        <i data-lucide="landmark" class="w-4 h-4" aria-hidden="true"></i>
+                                    </span>
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-primary">Heritage</span>
+                                </div>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Tell
+                                    me about the history of the Jaffna Fort.</p>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Important Public Notices Strip -->
+                    <section aria-labelledby="notices-heading"
+                        class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <div class="flex items-center gap-gutter-sm">
+                                <i data-lucide="megaphone" class="w-4 h-4 text-accent" aria-hidden="true"></i>
+                                <h2 id="notices-heading" data-design-text-token="title-md"
+                                    class="font-title text-title-md text-on-surface">Important public notices</h2>
+                            </div>
+                            <span data-design-text-token="mono-sm"
+                                class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Updated 04 Dec
+                                2026</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+                            <div
+                                class="p-3 rounded-DEFAULT bg-surface-container-low border border-outline-variant flex items-start justify-between gap-gutter-sm">
+                                <div class="flex flex-col gap-0.5">
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Gazette No. 2412/04 — Fuel
+                                        Price Revision</span>
+                                    <span data-design-text-token="body-sm"
+                                        class="font-body text-body-sm text-on-surface-variant">Ministry of Power &amp;
+                                        Energy • 01 Dec 2026</span>
+                                </div>
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-primary-container text-primary font-label text-label-sm shrink-0">Gazette</span>
+                            </div>
+                            <div
+                                class="p-3 rounded-DEFAULT bg-surface-container-low border border-outline-variant flex items-start justify-between gap-gutter-sm">
+                                <div class="flex flex-col gap-0.5">
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Maha Season Fertilizer Subsidy
+                                        Circular</span>
+                                    <span data-design-text-token="body-sm"
+                                        class="font-body text-body-sm text-on-surface-variant">Ministry of Agriculture •
+                                        28 Nov 2026</span>
+                                </div>
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm shrink-0">Circular</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Live Conversation Container (hidden until user clicks a card or sends a message) -->
+                <div id="live-chat-container" class="hidden flex-col gap-gutter-lg"></div>
+
+                <!-- Bottom Message Composer -->
+                <div class="sticky bottom-0 bg-background pt-gutter-sm pb-gutter-xs flex flex-col gap-gutter-xs">
+                    <form id="chat-form"
+                        class="bg-surface border border-outline-variant rounded-xl p-3 shadow-sm flex flex-col gap-gutter-sm focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary/15">
+                        <textarea id="chat-input" rows="1" placeholder="Ask anything about Sri Lanka..."
+                            aria-label="Ask anything about Sri Lanka"
+                            class="w-full resize-none border-0 bg-transparent p-1 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0"></textarea>
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <div class="flex items-center gap-gutter-xs">
+                                <button type="button" aria-label="Attach PDF or official document"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                                    <i data-lucide="paperclip" class="w-4 h-4" aria-hidden="true"></i>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm hidden sm:inline">Attach PDF</span>
+                                </button>
+                                <button type="button" aria-label="Voice input"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+                                    <i data-lucide="mic" class="w-4 h-4" aria-hidden="true"></i>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm hidden sm:inline">Voice</span>
+                                </button>
+                                <span id="composer-lang-badge"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label text-label-sm">
+                                    <i data-lucide="languages" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span data-design-text-token="label-sm">English</span>
+                                </span>
+                            </div>
+                            <button type="submit" aria-label="Send question"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors duration-state-change">
+                                <span data-design-text-token="label-md" class="font-label text-label-md">Send</span>
+                                <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <p data-design-text-token="body-sm"
+                        class="font-body text-body-sm text-on-surface-variant text-center">
+                        LankaSavi grounds answers in verified Sri Lankan public sources. Not an official government
+                        endorsement.
+                    </p>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('toggle-sidebar-btn');
+            const expandBtn = document.getElementById('expand-sidebar-btn');
+
+            if (toggleBtn && expandBtn && sidebar) {
+                toggleBtn.addEventListener('click', () => {
+                    sidebar.classList.add('hidden');
+                    expandBtn.classList.remove('hidden');
+                    expandBtn.classList.add('inline-flex');
+                });
+                expandBtn.addEventListener('click', () => {
+                    sidebar.classList.remove('hidden');
+                    expandBtn.classList.add('hidden');
+                    expandBtn.classList.remove('inline-flex');
+                });
+            }
+
+            const translations = {
+                en: {
+                    title: 'Your trusted guide to Sri Lanka.',
+                    subtitle: 'Ask anything about Sri Lankan public services, laws, education, healthcare and more. Get clear answers backed by reliable sources.',
+                    placeholder: 'Ask anything about Sri Lanka...',
+                    badge: 'English'
+                },
+                si: {
+                    title: 'ශ්‍රී ලංකාව පිළිබඳ ඔබේ විශ්වාසදායක මඟ පෙන්වන්නා.',
+                    subtitle: 'ශ්‍රී ලංකාවේ රාජ්‍ය සේවා, නීති, අධ්‍යාපනය, සෞඛ්‍ය සේවා සහ තවත් බොහෝ දේ ගැන විමසන්න. විශ්වාසදායක මූලාශ්‍ර මත පදනම් වූ පැහැදිලි පිළිතුරු ලබා ගන්න.',
+                    placeholder: 'ශ්‍රී ලංකාව ගැන ඕනෑම දෙයක් අසන්න...',
+                    badge: 'සිංහල'
+                },
+                ta: {
+                    title: 'இலங்கை குறித்த உங்கள் நம்பகமான வழிகாட்டி.',
+                    subtitle: 'இலங்கையின் பொது சேவைகள், சட்டங்கள், கல்வி, சுகாதாரம் மற்றும் பலவற்றைப் பற்றி எதையும் கேளுங்கள். நம்பகமான ஆதாரங்களுடன் தெளிவான பதில்களைப் பெறுங்கள்.',
+                    placeholder: 'இலங்கை பற்றி எதையும் கேளுங்கள்...',
+                    badge: 'தமிழ்'
+                }
+            };
+
+            function setLanguage(lang) {
+                const t = translations[lang] || translations.en;
+                document.getElementById('hero-title').textContent = t.title;
+                document.getElementById('hero-subtitle').textContent = t.subtitle;
+                document.getElementById('chat-input').placeholder = t.placeholder;
+                document.getElementById('composer-lang-badge').querySelector('span').textContent = t.badge;
+
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    const active = btn.dataset.lang === lang;
+                    btn.classList.toggle('bg-primary', active);
+                    btn.classList.toggle('text-on-primary', active);
+                    btn.classList.toggle('text-on-surface-variant', !active);
+                });
+
+                document.querySelectorAll('.hero-lang-btn').forEach(btn => {
+                    const active = btn.dataset.lang === lang;
+                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    btn.classList.toggle('bg-primary', active);
+                    btn.classList.toggle('text-on-primary', active);
+                    btn.classList.toggle('border-primary', active);
+                    btn.classList.toggle('bg-surface', !active);
+                    btn.classList.toggle('text-on-surface', !active);
+                    btn.classList.toggle('border-outline-variant', !active);
+                });
+            }
+
+            document.querySelectorAll('.lang-btn, .hero-lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+            });
+
+            const welcomeView = document.getElementById('welcome-view');
+            const liveChat = document.getElementById('live-chat-container');
+            const chatInput = document.getElementById('chat-input');
+
+            chatInput.addEventListener('input', () => {
+                chatInput.style.height = 'auto';
+                chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + 'px';
+            });
+
+            function askQuestion(q) {
+                if (!q.trim()) return;
+                welcomeView.classList.add('hidden');
+                liveChat.classList.remove('hidden');
+                liveChat.classList.add('flex');
+
+                const userBubble = document.createElement('div');
+                userBubble.className = 'self-end max-w-xl bg-primary text-on-primary rounded-lg px-gutter-md py-3';
+                userBubble.innerHTML = `<p class="font-body text-body-md">${q.replace(/</g, '&lt;')}</p>`;
+                liveChat.appendChild(userBubble);
+
+                const aiCard = document.createElement('article');
+                aiCard.className = 'bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md';
+                aiCard.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 font-label text-label-md text-primary">
+              <i data-lucide="shield-check" class="w-4 h-4 text-accent"></i>
+              LankaSavi Verified Summary
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">Sample preview</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface">
+            Here is a structured overview based on official Sri Lankan public records for <strong>${q.replace(/</g, '&lt;')}</strong>. Always confirm fees and office hours with the relevant department before visiting.
+          </p>
+        `;
+                liveChat.appendChild(aiCard);
+                lucide.createIcons();
+            }
+
+            document.querySelectorAll('.suggestion-card').forEach(card => {
+                card.addEventListener('click', () => askQuestion(card.dataset.question));
+            });
+
+            document.getElementById('chat-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                askQuestion(chatInput.value);
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+            });
+
+            document.getElementById('new-chat-sidebar-btn').addEventListener('click', () => {
+                liveChat.innerHTML = '';
+                liveChat.classList.add('hidden');
+                welcomeView.classList.remove('hidden');
+            });
+        });
+    </script>
+
+
+</body>
+
+</html>
+
+<!-- LankaSavi — Verified Answer & Citations -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaSavi — Verified Answer &amp; Citations</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#172554',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#EFF0FF',
+                        'on-primary-container': '#071747',
+                        'secondary': '#2563EB',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#EEF0FF',
+                        'on-secondary-container': '#00174B',
+                        'accent': '#D6A84F',
+                        'on-accent': '#271900',
+                        'accent-container': '#FFEFD7',
+                        'on-accent-container': '#412D00',
+                        'background': '#F8FAFC',
+                        'on-background': '#172033',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#172033',
+                        'surface-container-low': '#F8FAFC',
+                        'surface-container': '#F1F5F9',
+                        'surface-container-high': '#E2E8F0',
+                        'on-surface-variant': '#64748B',
+                        'outline': '#94A3B8',
+                        'outline-variant': '#E2E8F0',
+                        'success': '#15803D',
+                        'on-success': '#FFFFFF',
+                        'success-container': '#DCFCE7',
+                        'on-success-container': '#14532D',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#78350F',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FFDAD6',
+                        'on-error-container': '#410002',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Noto+Sans+Sinhala:wght@400;500;600&amp;family=Noto+Sans+Tamil:wght@400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :lang(si),
+        .font-si {
+            font-family: "Noto Sans Sinhala", "Instrument Sans", sans-serif;
+        }
+
+        :lang(ta),
+        .font-ta {
+            font-family: "Noto Sans Tamil", "Instrument Sans", sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body antialiased">
+    <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Collapsible Left Sidebar (Shell Parity) -->
+        <aside
+            class="hidden md:flex w-72 shrink-0 bg-surface border-r border-outline-variant flex-col justify-between min-h-[1024px]"
+            data-stitch-vh="min-h-[1024px]===min-h-screen">
+            <div class="flex flex-col gap-gutter-md p-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <a href="#" class="flex items-center gap-gutter-sm">
+                        <span
+                            class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center border border-accent/60">
+                            <i data-lucide="landmark" class="w-5 h-5 text-accent" aria-hidden="true"></i>
+                        </span>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="title-md"
+                                class="font-headline text-title-md text-primary leading-none">LankaSavi</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">Public Info AI</span>
+                        </div>
+                    </a>
+                    <button type="button" aria-label="Collapse sidebar"
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+                        <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <button data-component-id="button-with-icon" data-component-type="button"
+                    data-component-variant="with-icon" type="button"
+                    class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors duration-state-change">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">New chat</span>
+                </button>
+
+                <label data-component-id="input-field-icon" data-component-type="input-field"
+                    data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+                    <span class="sr-only">Search conversations</span>
+                    <div class="relative flex items-center">
+                        <span aria-hidden="true"
+                            class="absolute left-3 text-on-surface-variant pointer-events-none flex items-center">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </span>
+                        <input type="search" placeholder="Search conversations..."
+                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low pl-9 pr-3 py-2 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:bg-surface focus:ring-2 focus:ring-secondary/20">
+                    </div>
+                </label>
+
+                <nav aria-label="Conversation history" class="flex flex-col gap-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Today</span>
+                        <a href="#" aria-current="page"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT bg-primary-container text-on-primary-container font-medium">
+                            <i data-lucide="message-square" class="w-4 h-4 text-primary shrink-0"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">NIC one-day
+                                renewal documents</span>
+                        </a>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                            <i data-lucide="message-square" class="w-4 h-4 text-on-surface-variant shrink-0"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate font-si"
+                                lang="si">ගොවි සහනාධාර වැඩසටහන</span>
+                        </a>
+                    </div>
+
+                    <div class="flex flex-col gap-gutter-xs">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Yesterday</span>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT text-on-surface hover:bg-surface-container transition-colors">
+                            <i data-lucide="bookmark" class="w-4 h-4 text-accent shrink-0" aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Saved: UGC
+                                2026 Cut-off Marks</span>
+                        </a>
+                    </div>
+
+                    <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Explore topics</span>
+                        <div class="grid grid-cols-1 gap-0.5">
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT bg-surface-container text-primary">
+                                <i data-lucide="building-2" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Government
+                                    Services</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container">
+                                <i data-lucide="scale" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Laws &amp;
+                                    Gazettes</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container">
+                                <i data-lucide="heart-pulse" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Health</span>
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container">
+                                <i data-lucide="graduation-cap" class="w-4 h-4 text-secondary shrink-0"
+                                    aria-hidden="true"></i>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm">Education</span>
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <button type="button"
+                        class="flex items-center gap-gutter-xs px-2 py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+                        <i data-lucide="globe" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Language</span>
+                    </button>
+                    <button type="button"
+                        class="flex items-center gap-gutter-xs px-2 py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+                        <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+                    </button>
+                </div>
+                <div
+                    class="flex items-center gap-gutter-sm p-2 rounded-md bg-surface-container-low border border-outline-variant">
+                    <div
+                        class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0">
+                        NP</div>
+                    <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="label-md"
+                            class="font-label text-label-md text-on-surface truncate">Nimali Perera</span>
+                        <span data-design-text-token="body-sm"
+                            class="font-body text-body-sm text-on-surface-variant truncate">Colombo • Citizen</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+            <!-- Top Header Bar -->
+            <header
+                class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span data-design-text-token="title-md"
+                        class="font-title text-title-md text-on-surface truncate">NIC one-day renewal documents</span>
+                    <span
+                        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">2 verified sources</span>
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                    <div role="group" aria-label="Select language"
+                        class="inline-flex items-center p-0.5 rounded-full bg-surface-container border border-outline-variant">
+                        <button type="button"
+                            class="px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+                        <button type="button"
+                            class="px-3 py-1 rounded-full text-on-surface hover:text-primary font-label text-label-sm font-si">සිං</button>
+                        <button type="button"
+                            class="px-3 py-1 rounded-full text-on-surface hover:text-primary font-label text-label-sm font-ta">தமி</button>
+                    </div>
+                    <button type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container font-label text-label-md">
+                        <i data-lucide="square-pen" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+                        <span data-design-text-token="label-md" class="hidden md:inline">New chat</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Conversation Thread -->
+            <main
+                class="flex-1 flex flex-col justify-between px-gutter-lg py-gutter-lg max-w-3xl w-full mx-auto gap-gutter-lg">
+
+                <div class="flex flex-col gap-gutter-lg">
+                    <!-- User Message -->
+                    <div class="self-end max-w-xl bg-primary text-on-primary rounded-lg px-gutter-md py-3 shadow-sm">
+                        <p data-design-text-token="body-lg" class="font-body text-body-lg">What documents do I need to
+                            renew my NIC?</p>
+                    </div>
+
+                    <!-- AI Structured Response -->
+                    <article
+                        class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+                        <!-- Response Header & Audio/Language Actions -->
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+                            <div class="flex items-center gap-gutter-sm">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-accent" aria-hidden="true"></i>
+                                </span>
+                                <span data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-primary">LankaSavi Answer</span>
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">Sample
+                                    UI Preview</span>
+                            </div>
+                            <div class="flex items-center gap-gutter-xs">
+                                <button type="button" id="tts-btn"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface hover:bg-primary-container font-label text-label-sm transition-colors">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5 text-secondary" aria-hidden="true"></i>
+                                    <span data-design-text-token="label-sm">Listen</span>
+                                </button>
+                                <button type="button" aria-label="Save conversation"
+                                    class="p-1.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+                                    <i data-lucide="bookmark" class="w-4 h-4" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Section 1: Documents required -->
+                        <section class="flex flex-col gap-gutter-xs">
+                            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-primary">1.
+                                Documents required</h2>
+                            <ul class="list-disc pl-5 flex flex-col gap-1.5 text-body-md text-on-surface">
+                                <li><strong>Existing National Identity Card:</strong> Your current or damaged NIC (or a
+                                    certified police report if lost).</li>
+                                <li><strong>Relevant application form:</strong> Completed Form <span
+                                        class="font-mono text-mono-sm bg-surface-container px-1.5 py-0.5 rounded-sm">DRP/1/7/8</span>
+                                    certified by your Grama Niladhari.</li>
+                                <li><strong>Required supporting documents:</strong> Original birth certificate and an
+                                    ICAO-standard photograph receipt from an authorized studio.</li>
+                            </ul>
+                        </section>
+
+                        <!-- Section 2: Where to apply -->
+                        <section class="flex flex-col gap-gutter-xs">
+                            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-primary">2.
+                                Where to apply</h2>
+                            <ol class="list-decimal pl-5 flex flex-col gap-1.5 text-body-md text-on-surface">
+                                <li><strong>Standard service:</strong> Submit your certified application through your
+                                    local Divisional Secretariat (Grama Niladhari division).</li>
+                                <li><strong>One-day service:</strong> Book an appointment and visit the Department for
+                                    Registration of Persons head office in Battaramulla or a provincial office (Galle,
+                                    Kandy, Kurunegala, Vavuniya).</li>
+                            </ol>
+                        </section>
+
+                        <!-- Fee & Processing Table -->
+                        <div class="overflow-x-auto rounded-md border border-outline-variant">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-surface-container text-on-surface">
+                                    <tr>
+                                        <th class="px-3 py-2 font-label text-label-sm">Service type</th>
+                                        <th class="px-3 py-2 font-label text-label-sm">Typical processing</th>
+                                        <th class="px-3 py-2 font-label text-label-sm tabular-nums">Standard fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-outline-variant text-body-sm">
+                                    <tr>
+                                        <td class="px-3 py-2 text-on-surface">Normal renewal</td>
+                                        <td class="px-3 py-2 text-on-surface-variant">2–4 weeks</td>
+                                        <td class="px-3 py-2 text-on-surface tabular-nums">LKR 500</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-2 text-on-surface">One-day service</td>
+                                        <td class="px-3 py-2 text-on-surface-variant">Same day</td>
+                                        <td class="px-3 py-2 text-on-surface tabular-nums">LKR 2,000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Section 3: Important information & Outdated warning example -->
+                        <div role="alert" data-component-id="alert-warning" data-component-type="alert"
+                            data-component-variant="warning"
+                            class="flex items-start gap-gutter-sm p-3 rounded-md bg-warning-container text-on-warning-container border border-warning/30">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-warning"
+                                aria-hidden="true"></i>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm">
+                                <strong>Important notice:</strong> Fee schedules are subject to revision by Gazette.
+                                Confirm the latest one-day appointment slot on <span
+                                    class="font-mono text-mono-sm">drp.gov.lk</span> before travelling.
+                            </p>
+                        </div>
+
+                        <!-- Section 4: Official Sources & Citations -->
+                        <section aria-labelledby="sources-title"
+                            class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                            <div class="flex items-center justify-between">
+                                <h3 id="sources-title" data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-on-surface">Official sources</h3>
+                                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">2
+                                    documents cited</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+                                <!-- Source Card 1 -->
+                                <article data-component-id="card-action" data-component-type="card"
+                                    data-component-variant="action"
+                                    class="bg-surface border border-outline-variant rounded-md p-3 flex flex-col justify-between gap-gutter-sm">
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span
+                                                class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                                            <span class="font-mono text-mono-sm text-on-surface-variant">EN • සිං •
+                                                தமி</span>
+                                        </div>
+                                        <h4 data-design-text-token="label-lg"
+                                            class="font-label text-label-lg text-on-surface">NIC Renewal Instructions
+                                            (DRP/1/7)</h4>
+                                        <p data-design-text-token="body-sm"
+                                            class="font-body text-body-sm text-on-surface-variant">Dept. for
+                                            Registration of Persons • PDF</p>
+                                        <p data-design-text-token="mono-sm"
+                                            class="font-mono text-mono-sm text-on-surface-variant tabular-nums text-balance">
+                                            14 Oct 2026 • Verified 02 Dec</p>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+                                        <span class="font-mono text-mono-sm text-on-surface-variant">drp.gov.lk</span>
+                                        <button type="button"
+                                            class="inline-flex items-center gap-1 text-secondary hover:text-primary font-label text-label-md">
+                                            <span data-design-text-token="label-md">View source</span>
+                                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </article>
+
+                                <!-- Source Card 2 -->
+                                <article data-component-id="card-action" data-component-type="card"
+                                    data-component-variant="action"
+                                    class="bg-surface border border-outline-variant rounded-md p-3 flex flex-col justify-between gap-gutter-sm">
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span
+                                                class="px-2 py-0.5 rounded-full bg-primary-container text-primary font-label text-label-sm">Gazette</span>
+                                            <span class="font-mono text-mono-sm text-on-surface-variant">EN • සිං</span>
+                                        </div>
+                                        <h4 data-design-text-token="label-lg"
+                                            class="font-label text-label-lg text-on-surface">Registration of Persons Fee
+                                            Schedule</h4>
+                                        <p data-design-text-token="body-sm"
+                                            class="font-body text-body-sm text-on-surface-variant">Ministry of Public
+                                            Security • Gazette</p>
+                                        <p data-design-text-token="mono-sm"
+                                            class="font-mono text-mono-sm text-on-surface-variant tabular-nums text-balance">
+                                            08 Aug 2026 • Verified 01 Dec</p>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+                                        <span
+                                            class="font-mono text-mono-sm text-on-surface-variant">documents.gov.lk</span>
+                                        <button type="button"
+                                            class="inline-flex items-center gap-1 text-secondary hover:text-primary font-label text-label-md">
+                                            <span data-design-text-token="label-md">View source</span>
+                                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </article>
+                            </div>
+                        </section>
+
+                        <!-- Feedback & Follow-up Suggestions -->
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                            <div class="flex items-center gap-gutter-xs">
+                                <button type="button"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-sm">
+                                    <i data-lucide="thumbs-up" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>Helpful</span>
+                                </button>
+                                <button type="button"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-sm">
+                                    <i data-lucide="thumbs-down" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>Not helpful</span>
+                                </button>
+                            </div>
+                            <button type="button"
+                                class="inline-flex items-center gap-1 text-on-surface-variant hover:text-error font-label text-label-sm">
+                                <i data-lucide="flag" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                <span>Report incorrect information</span>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Follow-up Suggestion Chips -->
+                    <div class="flex flex-wrap items-center gap-gutter-xs">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant mr-1">Follow-up:</span>
+                        <button type="button"
+                            class="px-3 py-1.5 rounded-full bg-surface border border-outline-variant hover:border-secondary hover:bg-primary-container text-on-surface font-label text-label-sm transition-colors">
+                            How do I book a Battaramulla one-day slot?
+                        </button>
+                        <button type="button"
+                            class="px-3 py-1.5 rounded-full bg-surface border border-outline-variant hover:border-secondary hover:bg-primary-container text-on-surface font-label text-label-sm transition-colors">
+                            What if my birth certificate is missing?
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottom Composer -->
+                <div class="sticky bottom-0 bg-background pt-gutter-sm pb-gutter-xs flex flex-col gap-gutter-xs">
+                    <form
+                        class="bg-surface border border-outline-variant rounded-xl p-3 shadow-sm flex flex-col gap-gutter-sm focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary/15">
+                        <textarea rows="1" placeholder="Ask a follow-up question..."
+                            aria-label="Ask a follow-up question"
+                            class="w-full resize-none border-0 bg-transparent p-1 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0"></textarea>
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <div class="flex items-center gap-gutter-xs">
+                                <button type="button" aria-label="Attach PDF"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container">
+                                    <i data-lucide="paperclip" class="w-4 h-4" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" aria-label="Voice input"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container">
+                                    <i data-lucide="mic" class="w-4 h-4" aria-hidden="true"></i>
+                                </button>
+                                <span
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label text-label-sm">
+                                    <i data-lucide="languages" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>English</span>
+                                </span>
+                            </div>
+                            <button type="submit"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-secondary">
+                                <span data-design-text-token="label-md" class="font-label text-label-md">Send</span>
+                                <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    </script>
+
+
+</body>
+
+</html>
+
+<!-- LankaSavi — Multilingual & Document Viewer -->
+<!DOCTYPE html>
+<html lang="si">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaSavi — Multilingual &amp; Document Viewer</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#172554',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#EFF0FF',
+                        'on-primary-container': '#071747',
+                        'secondary': '#2563EB',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#EEF0FF',
+                        'on-secondary-container': '#00174B',
+                        'accent': '#D6A84F',
+                        'on-accent': '#271900',
+                        'accent-container': '#FFEFD7',
+                        'on-accent-container': '#412D00',
+                        'background': '#F8FAFC',
+                        'on-background': '#172033',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#172033',
+                        'surface-container-low': '#F8FAFC',
+                        'surface-container': '#F1F5F9',
+                        'surface-container-high': '#E2E8F0',
+                        'on-surface-variant': '#64748B',
+                        'outline': '#94A3B8',
+                        'outline-variant': '#E2E8F0',
+                        'success': '#15803D',
+                        'on-success': '#FFFFFF',
+                        'success-container': '#DCFCE7',
+                        'on-success-container': '#14532D',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#78350F',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FFDAD6',
+                        'on-error-container': '#410002',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Noto+Sans+Sinhala:wght@400;500;600&amp;family=Noto+Sans+Tamil:wght@400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :lang(si),
+        .font-si {
+            font-family: "Noto Sans Sinhala", "Instrument Sans", sans-serif;
+        }
+
+        :lang(ta),
+        .font-ta {
+            font-family: "Noto Sans Tamil", "Instrument Sans", sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body antialiased">
+    <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Collapsible Left Sidebar (Shell Parity) -->
+        <aside
+            class="hidden md:flex w-72 shrink-0 bg-surface border-r border-outline-variant flex flex-col justify-between min-h-[1024px]"
+            data-stitch-vh="min-h-[1024px]===min-h-screen">
+            <div class="flex flex-col gap-gutter-md p-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <a href="#" class="flex items-center gap-gutter-sm">
+                        <span
+                            class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center border border-accent/60">
+                            <i data-lucide="landmark" class="w-5 h-5 text-accent" aria-hidden="true"></i>
+                        </span>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="title-md"
+                                class="font-headline text-title-md text-primary leading-none">LankaSavi</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">Public Info AI</span>
+                        </div>
+                    </a>
+                    <button type="button" aria-label="Collapse sidebar"
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+                        <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <button data-component-id="button-with-icon" data-component-type="button"
+                    data-component-variant="with-icon" type="button"
+                    class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors duration-state-change">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">New chat</span>
+                </button>
+
+                <nav aria-label="Conversation history" class="flex flex-col gap-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Today</span>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT text-on-surface hover:bg-surface-container">
+                            <i data-lucide="message-square" class="w-4 h-4 text-on-surface-variant shrink-0"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">NIC one-day
+                                renewal documents</span>
+                        </a>
+                        <a href="#" aria-current="page"
+                            class="flex items-center gap-gutter-sm px-2.5 py-2 rounded-DEFAULT bg-primary-container text-on-primary-container font-medium">
+                            <i data-lucide="message-square" class="w-4 h-4 text-primary shrink-0"
+                                aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate font-si"
+                                lang="si">ගොවි සහනාධාර වැඩසටහන</span>
+                        </a>
+                    </div>
+
+                    <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant px-2">Explore topics</span>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT bg-surface-container text-primary">
+                            <i data-lucide="sprout" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm">Agriculture</span>
+                        </a>
+                        <a href="#"
+                            class="flex items-center gap-gutter-sm px-2.5 py-1.5 rounded-DEFAULT text-on-surface hover:bg-surface-container">
+                            <i data-lucide="building-2" class="w-4 h-4 text-secondary shrink-0" aria-hidden="true"></i>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm">Government
+                                Services</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+                <div
+                    class="flex items-center gap-gutter-sm p-2 rounded-md bg-surface-container-low border border-outline-variant">
+                    <div
+                        class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0">
+                        NP</div>
+                    <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="label-md"
+                            class="font-label text-label-md text-on-surface truncate">Nimali Perera</span>
+                        <span data-design-text-token="body-sm"
+                            class="font-body text-body-sm text-on-surface-variant truncate">Colombo • Citizen</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Split Area: Multilingual Chat + Open Document Viewer -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+            <!-- Top Header Bar -->
+            <header
+                class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span data-design-text-token="title-md"
+                        class="font-title text-title-md text-on-surface truncate font-si" lang="si">ගොවි සහනාධාර වැඩසටහන
+                        (Maha 2026)</span>
+                    <span
+                        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                        <i data-lucide="languages" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                        <span data-design-text-token="label-sm">Translated from English</span>
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                    <div role="group" aria-label="Select language"
+                        class="inline-flex items-center p-0.5 rounded-full bg-surface-container border border-outline-variant">
+                        <button type="button"
+                            class="px-3 py-1 rounded-full text-on-surface hover:text-primary font-label text-label-sm">EN</button>
+                        <button type="button"
+                            class="px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm font-si">සිං</button>
+                        <button type="button"
+                            class="px-3 py-1 rounded-full text-on-surface hover:text-primary font-label text-label-sm font-ta">தமி</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Split Content: Chat on Left, PDF Document Viewer on Right -->
+            <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-w-0">
+
+                <!-- Left Column: Multilingual Chat Thread -->
+                <section aria-label="Conversation"
+                    class="lg:col-span-6 p-gutter-lg flex flex-col gap-gutter-md border-r border-outline-variant overflow-y-auto">
+                    <!-- Sinhala User Message -->
+                    <div class="self-end max-w-md bg-primary text-on-primary rounded-lg px-gutter-md py-3">
+                        <p data-design-text-token="body-md" class="font-body text-body-md font-si" lang="si">
+                            මහ කන්නයේ ගොවි පොහොර සහනාධාරය ලබා ගැනීමට අයදුම් කරන්නේ කෙසේද?
+                        </p>
+                    </div>
+
+                    <!-- Sinhala AI Response with Translation Notice -->
+                    <article
+                        class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm shadow-sm">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                                <i data-lucide="languages" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                <span>Translated from English circular</span>
+                            </span>
+                            <button type="button"
+                                class="text-secondary hover:text-primary font-label text-label-sm inline-flex items-center gap-1">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                <span>අසන්න</span>
+                            </button>
+                        </div>
+
+                        <h2 data-design-text-token="title-md" class="font-title text-title-md text-primary font-si"
+                            lang="si">
+                            අයදුම් කිරීමේ පියවර
+                        </h2>
+                        <ol class="list-decimal pl-5 flex flex-col gap-1.5 text-body-md text-on-surface font-si"
+                            lang="si">
+                            <li>ඔබගේ ප්‍රදේශයේ <strong>ගොවිජන සේවා මධ්‍යස්ථානයේ</strong> කෘෂිකර්ම පර්යේෂණ හා නිෂ්පාදන
+                                සහකාර (ARPA) හමුවන්න.</li>
+                            <li>ජාතික හැඳුනුම්පත, වගා කළ ඉඩමේ අයිතිය/බදු ඔප්පුව සහ බැංකු ගිණුම් විස්තර ඉදිරිපත් කරන්න.
+                            </li>
+                            <li>2026 මහ කන්නයේ ලියාපදිංචි පෝරමය සම්පූර්ණ කර කුවිතාන්සිය ලබා ගන්න.</li>
+                        </ol>
+
+                        <div class="pt-2 border-t border-outline-variant flex items-center justify-between">
+                            <span class="font-mono text-mono-sm text-on-surface-variant">Source: Circular 2026/08
+                                (EN)</span>
+                            <span class="font-label text-label-sm text-secondary">Preview open →</span>
+                        </div>
+                    </article>
+
+                    <!-- Tamil Availability Note -->
+                    <div
+                        class="p-3 rounded-md bg-surface-container border border-outline-variant flex items-center justify-between gap-2">
+                        <p class="font-body text-body-sm text-on-surface font-ta text-balance" lang="ta">
+                            தமிழில் படிக்க வேண்டுமா? (Read in Tamil)
+                        </p>
+                        <button type="button"
+                            class="px-3 py-1 rounded-full bg-surface border border-outline-variant text-primary font-label text-label-sm hover:bg-primary-container shrink-0 font-ta"
+                            lang="ta">
+                            தமிழ்
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Right Column: PDF / Document Viewer Panel -->
+                <aside aria-label="Official Document Viewer"
+                    class="lg:col-span-6 bg-surface flex flex-col justify-between min-h-full">
+                    <!-- Document Header -->
+                    <div
+                        class="p-gutter-md border-b border-outline-variant flex flex-col gap-gutter-sm bg-surface-container-low">
+                        <div class="flex items-start justify-between gap-gutter-sm">
+                            <div class="flex items-start gap-gutter-sm">
+                                <span
+                                    class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-5 h-5" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h2 data-design-text-token="title-md"
+                                        class="font-title text-title-md text-on-surface">
+                                        Agricultural Input Subsidy Circular No. 2026/08
+                                    </h2>
+                                    <p data-design-text-token="body-sm"
+                                        class="font-body text-body-sm text-on-surface-variant">
+                                        Ministry of Agriculture &amp; Plantation Industries
+                                    </p>
+                                </div>
+                            </div>
+                            <button type="button" aria-label="Close document preview"
+                                class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container">
+                                <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <!-- Metadata Badges & Translation Toggle -->
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-surface border border-outline-variant font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                                    Published: 28 Nov 2026
+                                </span>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                                    Original: English
+                                </span>
+                            </div>
+
+                            <div
+                                class="inline-flex items-center gap-1 bg-surface border border-outline-variant rounded-full p-0.5">
+                                <button type="button" id="doc-orig-btn"
+                                    class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">Original
+                                    (EN)</button>
+                                <button type="button" id="doc-si-btn"
+                                    class="px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm font-si">සිංහල</button>
+                                <button type="button" id="doc-ta-btn"
+                                    class="px-2.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm font-ta">தமிழ்</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulated Official PDF Page Canvas -->
+                    <div class="flex-1 p-gutter-lg bg-surface-container overflow-y-auto">
+                        <div
+                            class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm max-w-xl mx-auto flex flex-col gap-gutter-md">
+                            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+                                <div class="flex flex-col">
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-primary uppercase tracking-wider">Ministry
+                                        of Agriculture</span>
+                                    <span data-design-text-token="mono-sm"
+                                        class="font-mono text-mono-sm text-on-surface-variant">Circular No.
+                                        AGR/SUB/2026/08</span>
+                                </div>
+                                <span
+                                    class="px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-mono text-mono-sm">Page
+                                    1 of 4</span>
+                            </div>
+
+                            <div id="doc-preview-body" class="flex flex-col gap-gutter-sm">
+                                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
+                                    Maha Season 2026/2027 — Farmer Fertilizer &amp; Seed Support Scheme
+                                </h3>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                                    1. Eligible paddy and maize farmers cultivating up to 2 hectares are entitled to the
+                                    seasonal input allowance credited directly to their registered bank account.
+                                </p>
+                                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                                    2. Applications must be verified by the Agriculture Research and Production
+                                    Assistant (ARPA) at the respective Agrarian Service Centre prior to 20 December
+                                    2026.
+                                </p>
+                                <p data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface-variant">
+                                    3. Required attachments: Copy of National Identity Card, certified cultivation
+                                    register extract, and active bank passbook page.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document Viewer Footer Actions -->
+                    <div
+                        class="p-gutter-md border-t border-outline-variant bg-surface flex items-center justify-between gap-gutter-sm">
+                        <span data-design-text-token="mono-sm"
+                            class="font-mono text-mono-sm text-on-surface-variant">agrimin.gov.lk • PDF (420 KB)</span>
+                        <div class="flex items-center gap-gutter-sm">
+                            <button type="button"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-md transition-colors">
+                                <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+                                <span data-design-text-token="label-md">Download PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    </script>
+
+
+</body>
+
+</html>
+
+<!-- LankaSavi — Mobile Citizen Experience -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaSavi — Mobile Citizen Experience</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#172554',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#EFF0FF',
+                        'on-primary-container': '#071747',
+                        'secondary': '#2563EB',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#EEF0FF',
+                        'on-secondary-container': '#00174B',
+                        'accent': '#D6A84F',
+                        'on-accent': '#271900',
+                        'accent-container': '#FFEFD7',
+                        'on-accent-container': '#412D00',
+                        'background': '#F8FAFC',
+                        'on-background': '#172033',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#172033',
+                        'surface-container-low': '#F8FAFC',
+                        'surface-container': '#F1F5F9',
+                        'surface-container-high': '#E2E8F0',
+                        'on-surface-variant': '#64748B',
+                        'outline': '#94A3B8',
+                        'outline-variant': '#E2E8F0',
+                        'success': '#15803D',
+                        'on-success': '#FFFFFF',
+                        'success-container': '#DCFCE7',
+                        'on-success-container': '#14532D',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#78350F',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FFDAD6',
+                        'on-error-container': '#410002',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Noto+Sans+Sinhala:wght@400;500;600&amp;family=Noto+Sans+Tamil:wght@400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :lang(si),
+        .font-si {
+            font-family: "Noto Sans Sinhala", "Instrument Sans", sans-serif;
+        }
+
+        :lang(ta),
+        .font-ta {
+            font-family: "Noto Sans Tamil", "Instrument Sans", sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body antialiased">
+    <div class="min-h-[884px] flex flex-col bg-background text-on-background max-w-md mx-auto"
+        data-stitch-vh="min-h-[884px]===min-h-screen">
+
+        <!-- Mobile Sticky Header -->
+        <header
+            class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="open-drawer-btn" aria-label="Open navigation menu"
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container">
+                    <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span
+                        class="w-7 h-7 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center border border-accent/60">
+                        <i data-lucide="landmark" class="w-4 h-4 text-accent" aria-hidden="true"></i>
+                    </span>
+                    <span data-design-text-token="title-md"
+                        class="font-headline text-title-md text-primary">LankaSavi</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+                <div role="group" aria-label="Language"
+                    class="inline-flex items-center p-0.5 rounded-full bg-surface-container border border-outline-variant">
+                    <button type="button"
+                        class="px-2 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+                    <button type="button"
+                        class="px-2 py-1 rounded-full text-on-surface font-label text-label-sm font-si">සිං</button>
+                    <button type="button"
+                        class="px-2 py-1 rounded-full text-on-surface font-label text-label-sm font-ta">தமி</button>
+                </div>
+                <button type="button" aria-label="New conversation"
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-surface-container">
+                    <i data-lucide="square-pen" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Main Content -->
+        <main class="flex-1 flex flex-col justify-between px-gutter-md py-gutter-lg gap-gutter-lg">
+
+            <div class="flex flex-col gap-gutter-lg">
+                <!-- Mobile Hero -->
+                <section class="flex flex-col items-center text-center gap-gutter-sm pt-2">
+                    <div
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-container text-on-accent-container border border-accent/40">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified Public
+                            Sources</span>
+                    </div>
+
+                    <h1 data-design-text-token="display-lg-mobile"
+                        class="font-display text-display-lg-mobile text-primary text-balance">
+                        Your trusted guide to Sri Lanka.
+                    </h1>
+                    <p data-design-text-token="body-md"
+                        class="font-body text-body-md text-on-surface-variant text-pretty">
+                        Ask anything about Sri Lankan public services, laws, education, healthcare and more.
+                    </p>
+
+                    <!-- Three Prominent Language Pills -->
+                    <div class="flex flex-wrap items-center justify-center gap-gutter-xs pt-1">
+                        <button type="button"
+                            class="px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-md">English</button>
+                        <button type="button"
+                            class="px-4 py-2 rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-md font-si"
+                            lang="si">සිංහල</button>
+                        <button type="button"
+                            class="px-4 py-2 rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-md font-ta"
+                            lang="ta">தமிழ்</button>
+                    </div>
+                </section>
+
+                <!-- Mobile Suggested Questions (Single Column, Large Tap Targets) -->
+                <section aria-labelledby="mobile-suggestions" class="flex flex-col gap-gutter-sm">
+                    <h2 id="mobile-suggestions" data-design-text-token="title-md"
+                        class="font-title text-title-md text-on-surface">Popular questions</h2>
+
+                    <div class="flex flex-col gap-gutter-xs">
+                        <button type="button"
+                            class="w-full text-left bg-surface border border-outline-variant rounded-md p-3 flex items-center gap-gutter-sm hover:border-secondary">
+                            <span
+                                class="w-9 h-9 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="id-card" class="w-4 h-4" aria-hidden="true"></i>
+                            </span>
+                            <div class="flex flex-col">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-primary">Government Services</span>
+                                <span data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface">What documents do I need to renew my
+                                    NIC?</span>
+                            </div>
+                        </button>
+
+                        <button type="button"
+                            class="w-full text-left bg-surface border border-outline-variant rounded-md p-3 flex items-center gap-gutter-sm hover:border-secondary">
+                            <span
+                                class="w-9 h-9 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="graduation-cap" class="w-4 h-4" aria-hidden="true"></i>
+                            </span>
+                            <div class="flex flex-col">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-primary">Education</span>
+                                <span data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface">When will university applications
+                                    open?</span>
+                            </div>
+                        </button>
+
+                        <button type="button"
+                            class="w-full text-left bg-surface border border-outline-variant rounded-md p-3 flex items-center gap-gutter-sm hover:border-secondary">
+                            <span
+                                class="w-9 h-9 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="hospital" class="w-4 h-4" aria-hidden="true"></i>
+                            </span>
+                            <div class="flex flex-col">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-primary">Healthcare</span>
+                                <span data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface">How can I find a government hospital
+                                    near me?</span>
+                            </div>
+                        </button>
+
+                        <button type="button"
+                            class="w-full text-left bg-surface border border-outline-variant rounded-md p-3 flex items-center gap-gutter-sm hover:border-secondary">
+                            <span
+                                class="w-9 h-9 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="sprout" class="w-4 h-4" aria-hidden="true"></i>
+                            </span>
+                            <div class="flex flex-col">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-primary">Agriculture</span>
+                                <span data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface">What government support is available
+                                    for farmers?</span>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Compact Public Notice Card -->
+                <section class="bg-surface border border-outline-variant rounded-md p-3 flex items-start gap-gutter-sm">
+                    <i data-lucide="megaphone" class="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true"></i>
+                    <div class="flex flex-col gap-0.5">
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Latest
+                            Notice: Gazette No. 2412/04</span>
+                        <span data-design-text-token="body-sm"
+                            class="font-body text-body-sm text-on-surface-variant">Ministry of Power &amp; Energy • 01
+                            Dec 2026</span>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Mobile Sticky Composer -->
+            <div class="sticky bottom-0 bg-background pt-2 pb-1 flex flex-col gap-1.5">
+                <form
+                    class="bg-surface border border-outline-variant rounded-xl p-2.5 shadow-sm flex items-center gap-gutter-xs">
+                    <button type="button" aria-label="Attach PDF"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container shrink-0">
+                        <i data-lucide="paperclip" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <input type="text" placeholder="Ask anything about Sri Lanka..."
+                        aria-label="Ask anything about Sri Lanka"
+                        class="flex-1 min-w-0 border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+                    <button type="button" aria-label="Voice input"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container shrink-0">
+                        <i data-lucide="mic" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <button type="submit" aria-label="Send question"
+                        class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                        <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                </form>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center">
+                    Grounded in verified sources • Not government-endorsed
+                </p>
+            </div>
+        </main>
+
+        <!-- Slide-out Mobile Navigation Drawer -->
+        <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal"
+            data-component-variant="drawer" aria-labelledby="mobile-drawer-title"
+            class="m-0 h-full max-h-none w-80 bg-surface text-on-surface border-r border-outline-variant p-0 shadow-lg backdrop:bg-primary/40">
+            <header class="flex items-center justify-between p-gutter-md border-b border-outline-variant">
+                <h2 id="mobile-drawer-title" data-design-text-token="title-lg"
+                    class="font-headline text-title-lg text-primary">LankaSavi</h2>
+                <button type="button" id="close-drawer-btn" aria-label="Close navigation menu"
+                    class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container">
+                    <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+            </header>
+            <nav class="p-gutter-md flex flex-col gap-gutter-sm">
+                <button type="button"
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-md">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>New chat</span>
+                </button>
+                <span data-design-text-token="label-sm"
+                    class="font-label text-label-sm text-on-surface-variant pt-2">Recent</span>
+                <a href="#"
+                    class="px-2 py-2 rounded-DEFAULT text-body-sm text-on-surface hover:bg-surface-container">NIC
+                    one-day renewal documents</a>
+                <a href="#"
+                    class="px-2 py-2 rounded-DEFAULT text-body-sm text-on-surface hover:bg-surface-container font-si"
+                    lang="si">ගොවි සහනාධාර වැඩසටහන</a>
+            </nav>
+        </dialog>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const drawer = document.getElementById('mobile-drawer');
+            const openBtn = document.getElementById('open-drawer-btn');
+            const closeBtn = document.getElementById('close-drawer-btn');
+            if (drawer && openBtn && closeBtn) {
+                openBtn.addEventListener('click', () => drawer.showModal());
+                closeBtn.addEventListener('click', () => drawer.close());
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>
+
+<!-- LankaSavi — Mobile Verified Answer & Citations -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaSavi — Mobile Verified Answer &amp; Citations</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#172554',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#EFF0FF',
+                        'on-primary-container': '#071747',
+                        'secondary': '#2563EB',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#EEF0FF',
+                        'on-secondary-container': '#00174B',
+                        'accent': '#D6A84F',
+                        'on-accent': '#271900',
+                        'accent-container': '#FFEFD7',
+                        'on-accent-container': '#412D00',
+                        'background': '#F8FAFC',
+                        'on-background': '#172033',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#172033',
+                        'surface-container-low': '#F8FAFC',
+                        'surface-container': '#F1F5F9',
+                        'surface-container-high': '#E2E8F0',
+                        'on-surface-variant': '#64748B',
+                        'outline': '#94A3B8',
+                        'outline-variant': '#E2E8F0',
+                        'success': '#15803D',
+                        'on-success': '#FFFFFF',
+                        'success-container': '#DCFCE7',
+                        'on-success-container': '#14532D',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#78350F',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FFDAD6',
+                        'on-error-container': '#410002',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Noto+Sans+Sinhala:wght@400;500;600&amp;family=Noto+Sans+Tamil:wght@400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :lang(si),
+        .font-si {
+            font-family: "Noto Sans Sinhala", "Instrument Sans", sans-serif;
+        }
+
+        :lang(ta),
+        .font-ta {
+            font-family: "Noto Sans Tamil", "Instrument Sans", sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body antialiased">
+    <div class="min-h-[884px] flex flex-col bg-background text-on-background max-w-md mx-auto"
+        data-stitch-vh="min-h-[884px]===min-h-screen">
+
+        <!-- Mobile Sticky Header (Shell Parity with WelcomeMobile) -->
+        <header
+            class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="open-drawer-btn" aria-label="Open navigation menu"
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container">
+                    <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span
+                        class="w-7 h-7 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center border border-accent/60">
+                        <i data-lucide="landmark" class="w-4 h-4 text-accent" aria-hidden="true"></i>
+                    </span>
+                    <span data-design-text-token="title-md"
+                        class="font-headline text-title-md text-primary">LankaSavi</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+                <div role="group" aria-label="Language"
+                    class="inline-flex items-center p-0.5 rounded-full bg-surface-container border border-outline-variant">
+                    <button type="button"
+                        class="px-2 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+                    <button type="button"
+                        class="px-2 py-1 rounded-full text-on-surface font-label text-label-sm font-si">සිං</button>
+                    <button type="button"
+                        class="px-2 py-1 rounded-full text-on-surface font-label text-label-sm font-ta">தமி</button>
+                </div>
+                <button type="button" aria-label="New conversation"
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-surface-container">
+                    <i data-lucide="square-pen" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Conversation Thread -->
+        <main class="flex-1 flex flex-col justify-between px-gutter-md py-gutter-md gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+
+                <!-- User Question Bubble -->
+                <div class="self-end max-w-[88%] bg-primary text-on-primary rounded-lg px-gutter-md py-2.5 shadow-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-balance">What documents do I
+                        need to renew my NIC?</p>
+                </div>
+
+                <!-- AI Structured Answer Card -->
+                <article
+                    class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md shadow-sm">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span
+                                class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-accent" aria-hidden="true"></i>
+                            </span>
+                            <span data-design-text-token="label-md"
+                                class="font-label text-label-md text-primary whitespace-nowrap">LankaSavi Answer</span>
+                        </div>
+                        <button type="button"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label text-label-sm shrink-0">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-secondary" aria-hidden="true"></i>
+                            <span>Listen</span>
+                        </button>
+                    </div>
+
+                    <!-- 1. Documents required -->
+                    <section class="flex flex-col gap-1.5">
+                        <h2 data-design-text-token="title-md" class="font-headline text-title-md text-primary">1.
+                            Documents required</h2>
+                        <ul class="list-disc pl-5 flex flex-col gap-1.5 text-body-sm text-on-surface">
+                            <li><strong>Existing NIC:</strong> Current or damaged card (or certified police report if
+                                lost).</li>
+                            <li><strong>Application form:</strong> Form <span
+                                    class="font-mono text-mono-sm bg-surface-container px-1 py-0.5 rounded-sm">DRP/1/7/8</span>
+                                certified by your Grama Niladhari.</li>
+                            <li><strong>Supporting docs:</strong> Original birth certificate and ICAO studio photo
+                                receipt.</li>
+                        </ul>
+                    </section>
+
+                    <!-- 2. Where to apply -->
+                    <section class="flex flex-col gap-1.5">
+                        <h2 data-design-text-token="title-md" class="font-headline text-title-md text-primary">2. Where
+                            to apply</h2>
+                        <ol class="list-decimal pl-5 flex flex-col gap-1.5 text-body-sm text-on-surface">
+                            <li><strong>Standard:</strong> Local Divisional Secretariat via Grama Niladhari.</li>
+                            <li><strong>One-day:</strong> Book an appointment for Battaramulla or a provincial office.
+                            </li>
+                        </ol>
+                    </section>
+
+                    <!-- Compact Fee Table -->
+                    <div class="overflow-x-auto rounded-md border border-outline-variant">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-surface-container text-on-surface">
+                                <tr>
+                                    <th class="px-2.5 py-2 font-label text-label-sm">Service</th>
+                                    <th class="px-2.5 py-2 font-label text-label-sm">Time</th>
+                                    <th class="px-2.5 py-2 font-label text-label-sm tabular-nums">Fee</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant text-body-sm">
+                                <tr>
+                                    <td class="px-2.5 py-2 text-on-surface">Normal</td>
+                                    <td class="px-2.5 py-2 text-on-surface-variant">2–4 weeks</td>
+                                    <td class="px-2.5 py-2 text-on-surface tabular-nums">LKR 500</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-2.5 py-2 text-on-surface">One-day</td>
+                                    <td class="px-2.5 py-2 text-on-surface-variant">Same day</td>
+                                    <td class="px-2.5 py-2 text-on-surface tabular-nums">LKR 2,000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Important Warning -->
+                    <div role="alert" data-component-id="alert-warning" data-component-type="alert"
+                        data-component-variant="warning"
+                        class="flex items-start gap-2 p-2.5 rounded-md bg-warning-container text-on-warning-container border border-warning/30">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-warning"
+                            aria-hidden="true"></i>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm">
+                            Confirm one-day appointment slots on <span class="font-mono text-mono-sm">drp.gov.lk</span>
+                            before travelling.
+                        </p>
+                    </div>
+
+                    <!-- Official Sources (Stacked 1-Col) -->
+                    <section aria-labelledby="mobile-sources-title"
+                        class="flex flex-col gap-2 pt-2 border-t border-outline-variant">
+                        <div class="flex items-center justify-between">
+                            <h3 id="mobile-sources-title" data-design-text-token="label-lg"
+                                class="font-label text-label-lg text-on-surface">Official sources</h3>
+                            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">2
+                                cited</span>
+                        </div>
+
+                        <article data-component-id="card-action" data-component-type="card"
+                            data-component-variant="action"
+                            class="bg-surface border border-outline-variant rounded-md p-3 flex flex-col gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                                <span class="font-mono text-mono-sm text-on-surface">EN • සිං • தமி</span>
+                            </div>
+                            <h4 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">NIC
+                                Renewal Instructions (DRP/1/7)</h4>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Dept. for Registration of Persons • PDF</p>
+                            <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+                                <span class="font-mono text-mono-sm text-on-surface-variant">14 Oct 2026</span>
+                                <button type="button"
+                                    class="inline-flex items-center gap-1 text-secondary font-label text-label-sm">
+                                    <span>View source</span>
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </article>
+
+                        <article data-component-id="card-action" data-component-type="card"
+                            data-component-variant="action"
+                            class="bg-surface border border-outline-variant rounded-md p-3 flex flex-col gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-primary-container text-primary font-label text-label-sm">Gazette</span>
+                                <span class="font-mono text-mono-sm text-on-surface-variant">EN • සිං</span>
+                            </div>
+                            <h4 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+                                Registration of Persons Fee Schedule</h4>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Ministry of Public Security • Gazette</p>
+                            <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+                                <span class="font-mono text-mono-sm text-on-surface-variant">08 Aug 2026</span>
+                                <button type="button"
+                                    class="inline-flex items-center gap-1 text-secondary font-label text-label-sm">
+                                    <span>View source</span>
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- Feedback Row -->
+                    <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                                <i data-lucide="thumbs-up" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                <span>Helpful</span>
+                            </button>
+                            <button type="button" aria-label="Not helpful"
+                                class="p-1.5 rounded-full border border-outline-variant text-on-surface-variant">
+                                <i data-lucide="thumbs-down" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <button type="button"
+                            class="inline-flex items-center gap-1 text-on-surface-variant font-label text-label-sm">
+                            <i data-lucide="flag" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>Report</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Follow-up Chips -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button"
+                        class="px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-sm text-left">
+                        Book Battaramulla one-day slot?
+                    </button>
+                    <button type="button"
+                        class="px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-sm text-left">
+                        Missing birth certificate?
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Composer -->
+            <div class="bg-background pt-2 pb-1 flex flex-col gap-1.5">
+                <form
+                    class="bg-surface border border-outline-variant rounded-xl p-2.5 shadow-sm flex items-center gap-gutter-xs">
+                    <button type="button" aria-label="Attach PDF"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container shrink-0">
+                        <i data-lucide="paperclip" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <input type="text" placeholder="Ask a follow-up question..." aria-label="Ask a follow-up question"
+                        class="flex-1 min-w-0 border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+                    <button type="button" aria-label="Voice input"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container shrink-0">
+                        <i data-lucide="mic" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <button type="submit" aria-label="Send question"
+                        class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                        <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Slide-out Mobile Navigation Drawer -->
+        <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal"
+            data-component-variant="drawer" aria-labelledby="mobile-drawer-title"
+            class="m-0 h-full max-h-none w-80 bg-surface text-on-surface border-r border-outline-variant p-0 shadow-lg backdrop:bg-primary/40">
+            <header class="flex items-center justify-between p-gutter-md border-b border-outline-variant">
+                <h2 id="mobile-drawer-title" data-design-text-token="title-lg"
+                    class="font-headline text-title-lg text-primary">LankaSavi</h2>
+                <button type="button" id="close-drawer-btn" aria-label="Close navigation menu"
+                    class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container">
+                    <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+            </header>
+            <nav class="p-gutter-md flex flex-col gap-gutter-sm">
+                <button type="button"
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-md">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>New chat</span>
+                </button>
+                <span data-design-text-token="label-sm"
+                    class="font-label text-label-sm text-on-surface-variant pt-2">Recent</span>
+                <a href="#"
+                    class="px-2 py-2 rounded-DEFAULT bg-primary-container text-on-primary-container text-body-sm">NIC
+                    one-day renewal documents</a>
+                <a href="#"
+                    class="px-2 py-2 rounded-DEFAULT text-body-sm text-on-surface hover:bg-surface-container font-si"
+                    lang="si">ගොවි සහනාධාර වැඩසටහන</a>
+            </nav>
+        </dialog>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const drawer = document.getElementById('mobile-drawer');
+            const openBtn = document.getElementById('open-drawer-btn');
+            const closeBtn = document.getElementById('close-drawer-btn');
+            if (drawer && openBtn && closeBtn) {
+                openBtn.addEventListener('click', () => drawer.showModal());
+                closeBtn.addEventListener('click', () => drawer.close());
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>
+
+<!-- LankaSavi — Mobile Multilingual & Document Viewer -->
+<!DOCTYPE html>
+<html lang="si">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaSavi — Mobile Multilingual &amp; Document Viewer</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#172554',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#EFF0FF',
+                        'on-primary-container': '#071747',
+                        'secondary': '#2563EB',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#EEF0FF',
+                        'on-secondary-container': '#00174B',
+                        'accent': '#D6A84F',
+                        'on-accent': '#271900',
+                        'accent-container': '#FFEFD7',
+                        'on-accent-container': '#412D00',
+                        'background': '#F8FAFC',
+                        'on-background': '#172033',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#172033',
+                        'surface-container-low': '#F8FAFC',
+                        'surface-container': '#F1F5F9',
+                        'surface-container-high': '#E2E8F0',
+                        'on-surface-variant': '#64748B',
+                        'outline': '#94A3B8',
+                        'outline-variant': '#E2E8F0',
+                        'success': '#15803D',
+                        'on-success': '#FFFFFF',
+                        'success-container': '#DCFCE7',
+                        'on-success-container': '#14532D',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#78350F',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FFDAD6',
+                        'on-error-container': '#410002',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Noto+Sans+Sinhala:wght@400;500;600&amp;family=Noto+Sans+Tamil:wght@400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :lang(si),
+        .font-si {
+            font-family: "Noto Sans Sinhala", "Instrument Sans", sans-serif;
+        }
+
+        :lang(ta),
+        .font-ta {
+            font-family: "Noto Sans Tamil", "Instrument Sans", sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body antialiased">
+    <div class="min-h-[884px] flex flex-col bg-background text-on-background max-w-md mx-auto"
+        data-stitch-vh="min-h-[884px]===min-h-screen">
+
+        <!-- Mobile Sticky Header (Shell Parity) -->
+        <header
+            class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="open-drawer-btn" aria-label="Open navigation menu"
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container">
+                    <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span
+                        class="w-7 h-7 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center border border-accent/60">
+                        <i data-lucide="landmark" class="w-4 h-4 text-accent" aria-hidden="true"></i>
+                    </span>
+                    <span data-design-text-token="title-md"
+                        class="font-headline text-title-md text-primary">LankaSavi</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+                <div role="group" aria-label="Language"
+                    class="inline-flex items-center p-0.5 rounded-full bg-surface-container border border-outline-variant">
+                    <button type="button"
+                        class="px-2 py-1 rounded-full text-on-surface font-label text-label-sm">EN</button>
+                    <button type="button"
+                        class="px-2 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm font-si">සිං</button>
+                    <button type="button"
+                        class="px-2 py-1 rounded-full text-on-surface font-label text-label-sm font-ta">தமி</button>
+                </div>
+                <button type="button" aria-label="New conversation"
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-surface-container">
+                    <i data-lucide="square-pen" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Multilingual Thread + Document Preview -->
+        <main class="flex-1 flex flex-col justify-between px-gutter-md py-gutter-md gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+
+                <!-- Sinhala User Message -->
+                <div class="self-end max-w-[88%] bg-primary text-on-primary rounded-lg px-gutter-md py-2.5 shadow-sm">
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm font-si" lang="si">
+                        මහ කන්නයේ ගොවි පොහොර සහනාධාරය ලබා ගැනීමට අයදුම් කරන්නේ කෙසේද?
+                    </p>
+                </div>
+
+                <!-- Sinhala AI Response Summary -->
+                <article
+                    class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-2.5 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+                        <span
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                            <i data-lucide="languages" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>Translated from English</span>
+                        </span>
+                        <button type="button"
+                            class="text-secondary font-label text-label-sm inline-flex items-center gap-1">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span class="font-si" lang="si">අසන්න</span>
+                        </button>
+                    </div>
+
+                    <h2 data-design-text-token="title-md" class="font-title text-title-md text-primary font-si"
+                        lang="si">
+                        අයදුම් කිරීමේ පියවර
+                    </h2>
+                    <ol class="list-decimal pl-5 flex flex-col gap-1 text-body-sm text-on-surface font-si" lang="si">
+                        <li>ප්‍රදේශයේ <strong>ගොවිජන සේවා මධ්‍යස්ථානයේ</strong> ARPA නිලධාරියා හමුවන්න.</li>
+                        <li>ජාතික හැඳුනුම්පත, ඉඩම් ඔප්පුව සහ බැංකු ගිණුම් විස්තර ඉදිරිපත් කරන්න.</li>
+                    </ol>
+                </article>
+
+                <!-- Mobile Official Document Preview Card -->
+                <section aria-label="Official Document Viewer"
+                    class="bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-sm flex flex-col">
+                    <div class="p-3 bg-surface-container-low border-b border-outline-variant flex flex-col gap-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5">
+                                <span
+                                    class="w-9 h-9 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h3 data-design-text-token="label-lg"
+                                        class="font-label text-label-lg text-on-surface">Agricultural Input Subsidy
+                                        Circular 2026/08</h3>
+                                    <p data-design-text-token="body-sm"
+                                        class="font-body text-body-sm text-on-surface-variant">Ministry of Agriculture •
+                                        28 Nov 2026</p>
+                                </div>
+                            </div>
+                            <span
+                                class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">EN</span>
+                        </div>
+
+                        <!-- Document Translation Toggle -->
+                        <div
+                            class="inline-flex items-center self-start gap-1 bg-surface border border-outline-variant rounded-full p-0.5">
+                            <button type="button"
+                                class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">Original
+                                (EN)</button>
+                            <button type="button"
+                                class="px-2.5 py-1 rounded-full text-on-surface font-label text-label-sm font-si">සිංහල</button>
+                            <button type="button"
+                                class="px-2.5 py-1 rounded-full text-on-surface font-label text-label-sm font-ta">தமிழ்</button>
+                        </div>
+                    </div>
+
+                    <!-- PDF Excerpt -->
+                    <div class="p-3 bg-surface-container">
+                        <div class="bg-surface border border-outline-variant rounded-md p-3 flex flex-col gap-2">
+                            <div class="flex items-center justify-between border-b border-outline-variant pb-2">
+                                <span class="font-mono text-mono-sm text-on-surface-variant">AGR/SUB/2026/08</span>
+                                <span
+                                    class="px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-mono text-mono-sm">Page
+                                    1/4</span>
+                            </div>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                                1. Eligible paddy and maize farmers cultivating up to 2 hectares are entitled to the
+                                seasonal input allowance credited directly to their registered bank account.
+                            </p>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                2. Verify applications at your Agrarian Service Centre prior to 20 December 2026.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Download Bar -->
+                    <div class="p-3 border-t border-outline-variant flex items-center justify-between gap-2 bg-surface">
+                        <span class="font-mono text-mono-sm text-on-surface-variant">PDF • 420 KB</span>
+                        <button type="button"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm">
+                            <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>Download PDF</span>
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Mobile Composer -->
+            <div class="bg-background pt-2 pb-1 flex flex-col gap-1.5">
+                <form
+                    class="bg-surface border border-outline-variant rounded-xl p-2.5 shadow-sm flex items-center gap-gutter-xs">
+                    <button type="button" aria-label="Attach PDF"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container shrink-0">
+                        <i data-lucide="paperclip" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <input type="text" placeholder="ශ්‍රී ලංකාව ගැන ඕනෑම දෙයක් අසන්න..." aria-label="Ask in Sinhala"
+                        class="flex-1 min-w-0 border-0 bg-transparent text-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0 font-si">
+                    <button type="submit" aria-label="Send question"
+                        class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                        <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Slide-out Mobile Navigation Drawer -->
+        <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal"
+            data-component-variant="drawer" aria-labelledby="mobile-drawer-title"
+            class="m-0 h-full max-h-none w-80 bg-surface text-on-surface border-r border-outline-variant p-0 shadow-lg backdrop:bg-primary/40">
+            <header class="flex items-center justify-between p-gutter-md border-b border-outline-variant">
+                <h2 id="mobile-drawer-title" data-design-text-token="title-lg"
+                    class="font-headline text-title-lg text-primary">LankaSavi</h2>
+                <button type="button" id="close-drawer-btn" aria-label="Close navigation menu"
+                    class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container">
+                    <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+            </header>
+            <nav class="p-gutter-md flex flex-col gap-gutter-sm">
+                <button type="button"
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-md">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>New chat</span>
+                </button>
+                <span data-design-text-token="label-sm"
+                    class="font-label text-label-sm text-on-surface-variant pt-2">Recent</span>
+                <a href="#"
+                    class="px-2 py-2 rounded-DEFAULT text-body-sm text-on-surface hover:bg-surface-container">NIC
+                    one-day renewal documents</a>
+                <a href="#"
+                    class="px-2 py-2 rounded-DEFAULT bg-primary-container text-on-primary-container text-body-sm font-si"
+                    lang="si">ගොවි සහනාධාර වැඩසටහන</a>
+            </nav>
+        </dialog>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const drawer = document.getElementById('mobile-drawer');
+            const openBtn = document.getElementById('open-drawer-btn');
+            const closeBtn = document.getElementById('close-drawer-btn');
+            if (drawer && openBtn && closeBtn) {
+                openBtn.addEventListener('click', () => drawer.showModal());
+                closeBtn.addEventListener('click', () => drawer.close());
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>

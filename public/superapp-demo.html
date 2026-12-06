@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LankaPay Superapp — Host Integration Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto p-4 sm:p-6 flex flex-col gap-5">
+    <!-- Simulated Superapp Top Chrome -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 font-bold flex items-center justify-center text-lg">
+          LP
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900">LankaPay Superapp (Host Simulator)</h1>
+          <p class="text-xs text-slate-500">Demonstrates 3-line &lt;iframe src="/embed" /&gt; + postMessage integration</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex items-center rounded-full bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+          <button type="button" onclick="sendInit({ theme: 'light' })" class="px-3 py-1 rounded-full bg-white text-slate-900 shadow-xs cursor-pointer">Light Theme</button>
+          <button type="button" onclick="sendInit({ theme: 'dark' })" class="px-3 py-1 rounded-full text-slate-600 hover:text-slate-900 cursor-pointer">Dark Theme</button>
+        </div>
+
+        <select id="host-lang" onchange="sendInit({ language: this.value })" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800">
+          <option value="auto">Lang: Auto</option>
+          <option value="en">Lang: English</option>
+          <option value="si">Lang: සිංහල</option>
+          <option value="ta">Lang: தமிழ்</option>
+        </select>
+
+        <button type="button" onclick="openCivicPlugin('death_process')" class="px-3.5 py-1.5 rounded-full bg-blue-950 text-white text-xs font-semibold hover:bg-blue-700 transition-colors cursor-pointer">
+          Reset / Init Civic Assistant
+        </button>
+      </div>
+    </header>
+
+    <!-- Superapp Tiles -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3 opacity-80">
+        <span class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-sm">⚡</span>
+        <div>
+          <p class="text-xs font-semibold text-slate-900">Pay Bills</p>
+          <p class="text-[11px] text-slate-500">CEB • Water • Dialog</p>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3 opacity-80">
+        <span class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-sm">🚌</span>
+        <div>
+          <p class="text-xs font-semibold text-slate-900">Transport</p>
+          <p class="text-[11px] text-slate-500">Highway & Rail Pass</p>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3 opacity-80">
+        <span class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-sm">🏥</span>
+        <div>
+          <p class="text-xs font-semibold text-slate-900">eChanneling</p>
+          <p class="text-[11px] text-slate-500">1990 & Clinics</p>
+        </div>
+      </div>
+      <button type="button" onclick="openCivicPlugin('death_process')" class="text-left bg-blue-950 text-white border border-amber-400/60 rounded-xl p-3.5 flex items-center justify-between gap-2 shadow-sm hover:bg-blue-900 transition-colors cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center text-sm font-bold">🏛</span>
+          <div>
+            <p class="text-xs font-semibold">Government Civic AI</p>
+            <p id="host-badge" class="text-[11px] text-blue-200">Active Plugin • Ready</p>
+          </div>
+        </div>
+      </button>
+    </section>
+
+    <!-- Main Embedded Iframe + Live postMessage Event Log -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm h-[720px]">
+        <iframe
+          id="civic-iframe"
+          src="/embed"
+          title="LankaCivicPlugin Embedded Superapp Frame"
+          class="w-full h-full border-0"
+          allow="microphone"
+        ></iframe>
+      </div>
+
+      <aside class="lg:col-span-4 bg-slate-950 text-slate-100 rounded-2xl p-4 flex flex-col gap-3 h-[720px]">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Live postMessage Event Log</h2>
+            <p class="text-[11px] text-slate-400">Host ↔ &lt;iframe src="/embed"&gt; bridge</p>
+          </div>
+          <button type="button" onclick="clearLog()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Clear</button>
+        </div>
+        <div id="event-log" class="flex-1 overflow-y-auto flex flex-col gap-2 font-mono text-[11px]"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const iframe = document.getElementById("civic-iframe");
+    const logEl = document.getElementById("event-log");
+    const badgeEl = document.getElementById("host-badge");
+    let currentState = {
+      theme: "light",
+      language: "auto",
+      userToken: "superapp-sso-demo-token",
+      initialDomain: "death_process",
+    };
+
+    function appendLog(direction, type, payload) {
+      const card = document.createElement("div");
+      card.className = "p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex flex-col gap-1";
+      const time = new Date().toLocaleTimeString();
+      const color = direction === "HOST → PLUGIN" ? "text-sky-400" : "text-emerald-400";
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold ${color}">${direction}</span>
+          <span class="text-slate-500">${time}</span>
+        </div>
+        <div class="text-amber-300 font-semibold">${type}</div>
+        <pre class="text-slate-300 whitespace-pre-wrap break-all">${JSON.stringify(payload, null, 2)}</pre>
+      `;
+      logEl.prepend(card);
+    }
+
+    function sendInit(partial) {
+      currentState = { ...currentState, ...partial };
+      const msg = { type: "CIVIC_INIT", payload: currentState };
+      iframe.contentWindow.postMessage(msg, "*");
+      appendLog("HOST → PLUGIN", "CIVIC_INIT", currentState);
+    }
+
+    function openCivicPlugin(domain) {
+      sendInit({ initialDomain: domain });
+    }
+
+    function clearLog() {
+      logEl.innerHTML = "";
+    }
+
+    window.addEventListener("message", (event) => {
+      if (!event.data || !event.data.type || !event.data.type.startsWith("CIVIC_")) return;
+      appendLog("PLUGIN → HOST", event.data.type, event.data.payload);
+
+      if (event.data.type === "CIVIC_READY") {
+        sendInit({});
+      } else if (event.data.type === "CIVIC_CHECKLIST_UPDATED") {
+        const p = event.data.payload;
+        badgeEl.textContent = `Checklist: ${p.completed_count}/${p.total_count} Done`;
+      }
+    });
+  </script>
+</body>
+
+</html>
