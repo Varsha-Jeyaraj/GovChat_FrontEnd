@@ -7,7 +7,9 @@ import {
   useMemo,
   useState,
 } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { ClipboardList, CheckCircle2, X } from "lucide-react";
+import { toast } from "sonner";
 import {
   ChatResponse,
   ChecklistState,
@@ -26,9 +28,8 @@ import {
 import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
 import { ChatPane, PluginMessageItem } from "./ChatPane";
-import { ChecklistCard, MobileChecklistPill } from "./ChecklistCard";
+import { ChecklistCard } from "./ChecklistCard";
 import { CitationDrawer } from "./CitationDrawer";
-import { EvalLabTab } from "./EvalLabTab";
 
 export interface LankaCivicPluginHandle {
   sendMessage: (text: string) => void;
@@ -50,6 +51,7 @@ export interface LankaCivicPluginProps {
   onOpenAdmin?: () => void;
   onChecklistChange?: (state: ChecklistState) => void;
   onSessionActivity?: (sessionId: string) => void;
+  onLanguageChange?: (language: LanguageCode) => void;
 }
 
 export const LankaCivicPlugin = forwardRef<
@@ -59,7 +61,7 @@ export const LankaCivicPlugin = forwardRef<
   {
     apiBaseUrl,
     theme = "light",
-    language: initialLanguage = "auto",
+    language: initialLanguage = "en",
     embedded = false,
     sidebarOpenDesktop = false,
     onOpenMobileDrawer,
@@ -67,6 +69,7 @@ export const LankaCivicPlugin = forwardRef<
     onOpenAdmin,
     onChecklistChange,
     onSessionActivity,
+    onLanguageChange,
   },
   ref
 ) {
@@ -81,13 +84,12 @@ export const LankaCivicPlugin = forwardRef<
   >(null);
   const [userLanguageOverride, setUserLanguageOverride] =
     useState<LanguageCode | null>(null);
-  const [activeTab, setActiveTab] = useState<"chat" | "eval">("chat");
-  const [asOfDate, setAsOfDate] = useState<string | undefined>(undefined);
 
   const [messages, setMessages] = useState<PluginMessageItem[]>([]);
   const [checklist, setChecklist] = useState<ChecklistState | undefined>(
     undefined
   );
+  const [checklistOpen, setChecklistOpen] = useState<boolean>(true);
   const [newlyStruckItems, setNewlyStruckItems] = useState<string[]>([]);
   const [detectedEmotion, setDetectedEmotion] = useState<
     EmotionType | undefined
@@ -96,27 +98,53 @@ export const LankaCivicPlugin = forwardRef<
     useState<DocumentAnalyzeResponse | null>(null);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isLoadingSession, setIsLoadingSession] = useState<boolean>(() => {
+    if (embedded || typeof window === "undefined") return false;
+    return Boolean(new URLSearchParams(window.location.search).get("session"));
+  });
 
   const activeTheme = hostThemeOverride ?? theme;
   const language = userLanguageOverride ?? initialLanguage;
 
-  // Initialize session & Superapp postMessage bridge
+  // Initialize session (or restore ?session= from /conversations) & Superapp postMessage bridge
   useEffect(() => {
     let active = true;
-    client
-      .createSession({ title: "New Conversation" })
-      .then((res) => {
+    const urlSession =
+      !embedded && typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("session")
+        : null;
+
+    const initSession = async () => {
+      if (urlSession) {
+        try {
+          await handleLoadSession(urlSession);
+          return;
+        } catch {
+          if (typeof window !== "undefined") {
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+        }
+      }
+      try {
+        const res = await client.createSession({ title: "New Conversation" });
         if (active) {
           setSessionId(res.session_id);
           onSessionActivity?.(res.session_id);
         }
-      })
-      .catch(() => {});
+      } catch {
+        // Ignore initial offline session creation failure
+      }
+    };
+
+    void initSession();
 
     emitCivicReady();
     const unsub = subscribeToSuperappInit((payload) => {
       if (payload.theme) setHostThemeOverride(payload.theme);
-      if (payload.language) setUserLanguageOverride(payload.language);
+      if (payload.language) {
+        setUserLanguageOverride(payload.language);
+        onLanguageChange?.(payload.language);
+      }
     });
 
     return () => {
@@ -128,10 +156,73 @@ export const LankaCivicPlugin = forwardRef<
 
   const applyChecklistUpdate = (
     nextState: ChecklistState | undefined,
-    struckIds: string[]
+    struckIds: string[],
+    autoOpen = true
   ) => {
     if (!nextState) return;
+    const prevWasDone =
+      (checklist?.total_count ?? 0) > 0 &&
+      checklist?.completed_count === checklist?.total_count;
+    const nowAllDone =
+      nextState.total_count > 0 &&
+      nextState.completed_count >= nextState.total_count;
+
     setChecklist(nextState);
+    if (nowAllDone && !prevWasDone) {
+      toast.custom(
+        (toastId) => (
+          <div
+            role="status"
+            aria-live="polite"
+            className="relative overflow-hidden w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl bg-surface/95 backdrop-blur-md text-on-surface border border-outline-variant shadow-[0_14px_34px_-10px_rgba(23,37,84,0.2)] font-body"
+          >
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-primary via-accent to-success"
+            />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-success-container border border-success/25 text-success flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <span className="font-headline text-[13.5px] font-bold text-primary tracking-[-0.01em] truncate">
+                All steps completed
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setChecklistOpen(true);
+                  toast.dismiss(toastId);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-primary border border-secondary/25 hover:bg-primary hover:text-on-primary text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <ClipboardList className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>To-Do</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toast.dismiss(toastId)}
+                aria-label="Dismiss notification"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ),
+        {
+          id: "checklist-all-done",
+          duration: 4500,
+        }
+      );
+      window.setTimeout(() => {
+        setChecklistOpen(false);
+      }, 360);
+    } else if (autoOpen) {
+      setChecklistOpen(true);
+    }
+
     onChecklistChange?.(nextState);
     emitChecklistUpdated(sessionId, nextState);
 
@@ -147,7 +238,6 @@ export const LankaCivicPlugin = forwardRef<
     const trimmed = text.trim();
     if (!trimmed || isGenerating) return;
 
-    setActiveTab("chat");
     const userMsg: PluginMessageItem = {
       id: `u-${crypto.randomUUID()}`,
       role: "user",
@@ -161,11 +251,10 @@ export const LankaCivicPlugin = forwardRef<
         session_id: sessionId,
         message: trimmed,
         language,
-        as_of_date: asOfDate,
       });
 
       setDetectedEmotion(res.detected_emotion);
-      applyChecklistUpdate(res.checklist_state, res.newly_struck_items);
+      applyChecklistUpdate(res.checklist_state, res.newly_struck_items, true);
 
       setMessages((prev) => [
         ...prev,
@@ -206,11 +295,14 @@ export const LankaCivicPlugin = forwardRef<
   const handleNewChat = () => {
     setMessages([]);
     setChecklist(undefined);
+    setChecklistOpen(true);
     setNewlyStruckItems([]);
     setDetectedEmotion(undefined);
     setLastAnalyzedDoc(null);
     setActiveCitation(null);
-    setActiveTab("chat");
+    if (!embedded && typeof window !== "undefined") {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     client
       .createSession({ title: "New Conversation" })
       .then((res) => {
@@ -221,42 +313,54 @@ export const LankaCivicPlugin = forwardRef<
   };
 
   const handleLoadSession = async (targetSessionId: string) => {
-    const detail = await client.getSessionDetail(targetSessionId);
-    setActiveTab("chat");
-    setSessionId(detail.session_id);
-    setActiveCitation(null);
-    setLastAnalyzedDoc(null);
-    setNewlyStruckItems([]);
-    setChecklist(detail.checklist_state);
-
-    const lastEmotion = [...detail.messages]
-      .reverse()
-      .find((m) => m.emotion)?.emotion;
-    setDetectedEmotion(lastEmotion);
-
-    const mapped: PluginMessageItem[] = detail.messages.map((m) => {
-      if (m.role === "user") {
-        return { id: m.id, role: "user", userText: m.content };
+    setIsLoadingSession(true);
+    try {
+      const detail = await client.getSessionDetail(targetSessionId);
+      setSessionId(detail.session_id);
+      setActiveCitation(null);
+      setLastAnalyzedDoc(null);
+      setNewlyStruckItems([]);
+      setChecklist(detail.checklist_state);
+      setChecklistOpen(Boolean(detail.checklist_state));
+      if (!embedded && typeof window !== "undefined") {
+        window.history.replaceState(
+          null,
+          "",
+          `?session=${encodeURIComponent(detail.session_id)}`
+        );
       }
-      return {
-        id: m.id,
-        role: "assistant",
-        response: {
-          session_id: detail.session_id,
-          answer_markdown: m.content,
-          detected_language: m.language,
-          detected_emotion: m.emotion || "calm_administrative",
-          citations: m.citations || [],
-          checklist_state: detail.checklist_state,
-          newly_struck_items: [],
-          quick_replies: [],
-          confidence: "high",
-          pii_blocked: false,
-        },
-      };
-    });
-    setMessages(mapped);
-    onSessionActivity?.(detail.session_id);
+
+      const lastEmotion = [...detail.messages]
+        .reverse()
+        .find((m) => m.emotion)?.emotion;
+      setDetectedEmotion(lastEmotion);
+
+      const mapped: PluginMessageItem[] = detail.messages.map((m) => {
+        if (m.role === "user") {
+          return { id: m.id, role: "user", userText: m.content };
+        }
+        return {
+          id: m.id,
+          role: "assistant",
+          response: {
+            session_id: detail.session_id,
+            answer_markdown: m.content,
+            detected_language: m.language,
+            detected_emotion: m.emotion || "calm_administrative",
+            citations: m.citations || [],
+            checklist_state: detail.checklist_state,
+            newly_struck_items: [],
+            quick_replies: [],
+            confidence: "high",
+            pii_blocked: false,
+          },
+        };
+      });
+      setMessages(mapped);
+      onSessionActivity?.(detail.session_id);
+    } finally {
+      setIsLoadingSession(false);
+    }
   };
 
   useImperativeHandle(ref, () => ({
@@ -273,7 +377,6 @@ export const LankaCivicPlugin = forwardRef<
   }));
 
   const handleUploadFile = async (file: File) => {
-    setActiveTab("chat");
     setMessages((prev) => [
       ...prev,
       {
@@ -286,7 +389,11 @@ export const LankaCivicPlugin = forwardRef<
     try {
       const analysis = await client.analyzeDocument(sessionId, file);
       setLastAnalyzedDoc(analysis);
-      applyChecklistUpdate(analysis.checklist_state, analysis.newly_struck_items);
+      applyChecklistUpdate(
+        analysis.checklist_state,
+        analysis.newly_struck_items,
+        true
+      );
 
       setMessages((prev) => [
         ...prev,
@@ -326,11 +433,11 @@ export const LankaCivicPlugin = forwardRef<
     transcript: string,
     result: VoiceTurnResponse
   ) => {
-    setActiveTab("chat");
     setDetectedEmotion(result.chat_response.detected_emotion);
     applyChecklistUpdate(
       result.chat_response.checklist_state,
-      result.chat_response.newly_struck_items
+      result.chat_response.newly_struck_items,
+      true
     );
 
     setMessages((prev) => [
@@ -350,17 +457,41 @@ export const LankaCivicPlugin = forwardRef<
   };
 
   const handleToggleChecklistStep = async (stepId: string) => {
-    const currentStep = checklist?.steps.find((s) => s.step_id === stepId);
+    if (!checklist) return;
+    const currentStep = checklist.steps.find((s) => s.step_id === stepId);
     const nextCompleted = !(currentStep?.completed ?? false);
+
+    // Optimistic immediate UI update so checkboxes always respond smoothly
+    const optimisticSteps = checklist.steps.map((s) =>
+      s.step_id === stepId
+        ? {
+            ...s,
+            completed: nextCompleted,
+            completed_via: nextCompleted ? ("manual" as const) : undefined,
+            evidence_note: nextCompleted ? "Checked by user" : undefined,
+          }
+        : s
+    );
+    const optimisticState: ChecklistState = {
+      ...checklist,
+      steps: optimisticSteps,
+      completed_count: optimisticSteps.filter((s) => s.completed).length,
+    };
+    applyChecklistUpdate(
+      optimisticState,
+      nextCompleted ? [stepId] : [],
+      false
+    );
+
     try {
-      const nextState = await client.toggleChecklistStep(
+      const serverState = await client.toggleChecklistStep(
         sessionId,
         stepId,
         nextCompleted
       );
-      applyChecklistUpdate(nextState, nextCompleted ? [stepId] : []);
+      applyChecklistUpdate(serverState, nextCompleted ? [stepId] : [], false);
     } catch {
-      // Keep UI stable if toggle request fails
+      // Keep optimistic state if backend session wasn't persisted yet
     }
   };
 
@@ -373,70 +504,101 @@ export const LankaCivicPlugin = forwardRef<
     >
       <HeaderBar
         language={language}
-        activeTab={activeTab}
         embedded={embedded}
         sidebarOpenDesktop={sidebarOpenDesktop}
-        asOfDate={asOfDate}
-        onChangeLanguage={setUserLanguageOverride}
-        onChangeTab={setActiveTab}
+        checklist={checklist}
+        checklistOpen={checklistOpen}
+        onToggleChecklistOpen={() => setChecklistOpen((o) => !o)}
+        onChangeLanguage={(lang) => {
+          setUserLanguageOverride(lang);
+          onLanguageChange?.(lang);
+        }}
         onNewChat={handleNewChat}
-        onChangeAsOfDate={setAsOfDate}
         onOpenMobileDrawer={onOpenMobileDrawer}
         onExpandDesktopSidebar={onExpandDesktopSidebar}
         onOpenAdmin={onOpenAdmin}
       />
 
-      {activeTab === "eval" ? (
-        <EvalLabTab />
-      ) : (
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {checklist && (
-            <MobileChecklistPill
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {/* Main Chat Pane */}
+        <div
+          className={cn(
+            "flex-1 min-w-0 h-full overflow-hidden",
+            checklist && checklistOpen ? "md:w-[60%]" : "w-full"
+          )}
+        >
+          <ChatPane
+            sessionId={sessionId}
+            language={language}
+            messages={messages}
+            isGenerating={isGenerating}
+            isLoadingSession={isLoadingSession}
+            detectedEmotion={detectedEmotion}
+            lastAnalyzedDoc={lastAnalyzedDoc}
+            onSendMessage={handleSendMessage}
+            onUploadFile={handleUploadFile}
+            onVoiceTurnComplete={handleVoiceTurnComplete}
+            onSelectCitation={setActiveCitation}
+          />
+        </div>
+
+        {/* Desktop Collapsible To-Do Action Card */}
+        {checklist && checklistOpen && (
+          <aside
+            aria-label="Citizen Action Card"
+            className="hidden md:block md:w-[40%] lg:w-[38%] shrink-0 h-full p-3.5 pl-0 overflow-hidden"
+          >
+            <ChecklistCard
               checklist={checklist}
               newlyStruckItems={newlyStruckItems}
               detectedEmotion={detectedEmotion}
               onToggleStep={handleToggleChecklistStep}
+              onClose={() => setChecklistOpen(false)}
             />
-          )}
+          </aside>
+        )}
+      </div>
 
-          <div className="flex-1 flex min-h-0 overflow-hidden">
-            <div
-              className={cn(
-                "flex-1 min-w-0 h-full overflow-hidden",
-                checklist ? "md:w-[60%]" : "w-full"
-              )}
+      {/* Mobile To-Do Popup Bottom Sheet (< 768px) */}
+      <AnimatePresence>
+        {checklist && checklistOpen && (
+          <div className="fixed inset-0 z-40 md:hidden flex items-end justify-center">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setChecklistOpen(false)}
+              className="fixed inset-0 bg-primary/45 backdrop-blur-[2px]"
+              aria-hidden="true"
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Citizen Action Checklist"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
+              className="relative z-10 w-full max-h-[86dvh] h-[78dvh] flex flex-col bg-surface rounded-t-3xl shadow-2xl border-t border-outline-variant overflow-hidden pb-[env(safe-area-inset-bottom)]"
             >
-              <ChatPane
-                sessionId={sessionId}
-                language={language}
-                messages={messages}
-                isGenerating={isGenerating}
-                detectedEmotion={detectedEmotion}
-                lastAnalyzedDoc={lastAnalyzedDoc}
-                onSendMessage={handleSendMessage}
-                onUploadFile={handleUploadFile}
-                onVoiceTurnComplete={handleVoiceTurnComplete}
-                onSelectCitation={setActiveCitation}
-              />
-            </div>
-
-            {checklist && (
-              <aside
-                aria-label="Citizen Action Card"
-                className="hidden md:block md:w-[40%] lg:w-[38%] shrink-0 h-full p-3.5 pl-0 overflow-hidden"
-              >
+              <div className="shrink-0 flex justify-center pt-2.5 pb-1">
+                <span className="w-10 h-1 rounded-full bg-outline-variant" aria-hidden="true" />
+              </div>
+              <div className="flex-1 min-h-0 overflow-hidden">
                 <ChecklistCard
                   checklist={checklist}
                   newlyStruckItems={newlyStruckItems}
                   detectedEmotion={detectedEmotion}
                   onToggleStep={handleToggleChecklistStep}
+                  onClose={() => setChecklistOpen(false)}
                 />
-              </aside>
-            )}
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
+      {/* Official Citation Drawer */}
       <AnimatePresence>
         {activeCitation && (
           <CitationDrawer

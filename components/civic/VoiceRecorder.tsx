@@ -207,7 +207,7 @@ export function VoiceRecorder({
               type="text"
               value={editableTranscript}
               onChange={(e) => setEditableTranscript(e.target.value)}
-              className="flex-1 rounded-lg border border-outline-variant bg-surface px-3 py-1.5 text-xs text-on-surface focus:border-secondary focus:outline-none"
+              className="flex-1 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-[16px] sm:text-xs text-on-surface focus:border-secondary focus:outline-none"
             />
             <div className="flex items-center gap-1.5 shrink-0">
               <button

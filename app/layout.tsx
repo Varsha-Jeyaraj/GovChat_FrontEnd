@@ -7,6 +7,7 @@ import {
   Red_Hat_Mono,
   Wix_Madefor_Display,
 } from "next/font/google";
+import { ThemedToaster } from "@/components/ui/themed-toaster";
 import "./globals.css";
 
 const wixMadeforDisplay = Wix_Madefor_Display({
@@ -46,9 +47,9 @@ const notoSansTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: "LankaSavi — Sri Lanka AI Public Information Assistant",
+  title: "LankaCivic — Sri Lanka AI Public Information Assistant",
   description:
-    "Trusted Sri Lankan Public Information & Civic Services AI Assistant supporting English, Sinhala, Tamil, and SinGlish/TanGlish — embeddable Superapp plugin and knowledge portal.",
+    "Trusted Sri Lankan Public Information & Civic Services AI Assistant supporting English, Sinhala, Tamil, and SinGlish/TanGlish.",
 };
 
 export default function RootLayout({
@@ -63,6 +64,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-on-background font-body selection:bg-primary-container selection:text-primary">
         {children}
+        <ThemedToaster />
       </body>
     </html>
   );

@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Database,
   FileUp,
+  FlaskConical,
   Globe,
   History,
   Landmark,
@@ -29,8 +30,10 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EvalLabTab } from "./EvalLabTab";
 
-type AdminTab = "ingest" | "sources" | "sync";
+type AdminTab = "ingest" | "sources" | "sync" | "eval";
 
 const DOMAIN_PRESETS = [
   "death_process",
@@ -112,6 +115,8 @@ export function AdminPortal() {
   const [domainFilter, setDomainFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isSyncing, setIsSyncing] = useState(false);
+  const [loadedForToken, setLoadedForToken] = useState<string | null>(null);
+  const isLoadingData = Boolean(token) && loadedForToken !== token;
 
   useEffect(() => {
     if (!token) return;
@@ -127,7 +132,10 @@ export function AdminPortal() {
         setSyncStatus(sync);
         setChangelog(log);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadedForToken(token);
+      });
     return () => {
       cancelled = true;
     };
@@ -258,7 +266,7 @@ export function AdminPortal() {
               </span>
               <div>
                 <h1 className="font-headline text-lg font-bold text-primary">
-                  LankaSavi Admin Portal
+                  LankaCivic Admin Portal
                 </h1>
                 <p className="text-xs text-on-surface-variant">
                   Protected Knowledge &amp; Sync Manager
@@ -346,7 +354,7 @@ export function AdminPortal() {
             </span>
             <div className="min-w-0">
               <h1 className="font-headline text-sm sm:text-base font-bold text-primary leading-tight truncate">
-                LankaSavi Admin
+                LankaCivic Admin
               </h1>
               <p className="text-[11px] text-on-surface-variant hidden sm:block truncate">
                 Government Source Ingestion &amp; Mon–Fri Fact Sync
@@ -422,6 +430,20 @@ export function AdminPortal() {
           >
             <History className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Weekday Sync &amp; Fact Changelog</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("eval")}
+            className={cn(
+              "inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer",
+              activeTab === "eval"
+                ? "bg-primary text-on-primary"
+                : "bg-surface border border-outline-variant text-on-surface hover:bg-surface-container"
+            )}
+          >
+            <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Eval Lab</span>
           </button>
         </div>
 
@@ -754,46 +776,74 @@ export function AdminPortal() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {filteredSources.map((src) => (
-                    <tr key={src.id} className="hover:bg-surface-container-low">
-                      <td className="px-3.5 py-3 max-w-xs">
-                        <p className="font-semibold text-on-surface truncate">
-                          {src.title}
-                        </p>
-                        <p className="font-mono text-[11px] text-on-surface-variant truncate">
-                          {src.url || src.filename}
-                        </p>
-                      </td>
-                      <td className="px-3.5 py-3 font-mono text-primary">
-                        {src.domain}
-                      </td>
-                      <td className="px-3.5 py-3 uppercase font-mono">
-                        {src.language} • {src.doc_type}
-                      </td>
-                      <td className="px-3.5 py-3">
-                        <Badge
-                          variant={
-                            src.status === "active" ? "success" : "warning"
-                          }
-                        >
-                          {src.status}
-                        </Badge>
-                      </td>
-                      <td className="px-3.5 py-3 font-mono tabular-nums">
-                        {src.chunk_count}
-                      </td>
-                      <td className="px-3.5 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSource(src.id)}
-                          aria-label={`Delete ${src.title}`}
-                          className="p-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/40 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {isLoadingData ? (
+                    Array.from({ length: 4 }).map((_, idx) => (
+                      <tr key={idx}>
+                        <td className="px-3.5 py-3">
+                          <div className="flex flex-col gap-1.5">
+                            <Skeleton className="h-3.5 w-48" />
+                            <Skeleton className="h-3 w-36" />
+                          </div>
+                        </td>
+                        <td className="px-3.5 py-3">
+                          <Skeleton className="h-3.5 w-24" />
+                        </td>
+                        <td className="px-3.5 py-3">
+                          <Skeleton className="h-3.5 w-16" />
+                        </td>
+                        <td className="px-3.5 py-3">
+                          <Skeleton className="h-5 w-16 rounded-full" />
+                        </td>
+                        <td className="px-3.5 py-3">
+                          <Skeleton className="h-3.5 w-8" />
+                        </td>
+                        <td className="px-3.5 py-3 text-right">
+                          <Skeleton className="h-7 w-7 rounded-full ml-auto" />
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    filteredSources.map((src) => (
+                      <tr key={src.id} className="hover:bg-surface-container-low">
+                        <td className="px-3.5 py-3 max-w-xs">
+                          <p className="font-semibold text-on-surface truncate">
+                            {src.title}
+                          </p>
+                          <p className="font-mono text-[11px] text-on-surface-variant truncate">
+                            {src.url || src.filename}
+                          </p>
+                        </td>
+                        <td className="px-3.5 py-3 font-mono text-primary">
+                          {src.domain}
+                        </td>
+                        <td className="px-3.5 py-3 uppercase font-mono">
+                          {src.language} • {src.doc_type}
+                        </td>
+                        <td className="px-3.5 py-3">
+                          <Badge
+                            variant={
+                              src.status === "active" ? "success" : "warning"
+                            }
+                          >
+                            {src.status}
+                          </Badge>
+                        </td>
+                        <td className="px-3.5 py-3 font-mono tabular-nums">
+                          {src.chunk_count}
+                        </td>
+                        <td className="px-3.5 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSource(src.id)}
+                            aria-label={`Delete ${src.title}`}
+                            className="p-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/40 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -850,33 +900,52 @@ export function AdminPortal() {
                 Fact Changelog (Old Fact → New Fact)
               </h3>
               <div className="flex flex-col gap-2.5">
-                {changelog.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant flex flex-wrap items-start justify-between gap-2"
-                  >
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="default" className="font-mono">
-                          {entry.domain}
-                        </Badge>
-                        <Badge variant="warning">
-                          Old version: {entry.old_version_status}
-                        </Badge>
+                {isLoadingData
+                  ? Array.from({ length: 3 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant flex items-start justify-between gap-3"
+                      >
+                        <div className="flex flex-col gap-2 flex-1">
+                          <div className="flex items-center gap-2">
+                            <Skeleton className="h-5 w-24 rounded-full" />
+                            <Skeleton className="h-5 w-28 rounded-full" />
+                          </div>
+                          <Skeleton className="h-4 w-3/4" />
+                        </div>
+                        <Skeleton className="h-3.5 w-24 shrink-0" />
                       </div>
-                      <p className="text-xs sm:text-[13px] font-medium text-on-surface mt-0.5">
-                        {entry.summary}
-                      </p>
-                    </div>
-                    <span className="font-mono text-[11px] text-on-surface-variant">
-                      {entry.detected_at}
-                    </span>
-                  </div>
-                ))}
+                    ))
+                  : changelog.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant flex flex-wrap items-start justify-between gap-2"
+                      >
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="default" className="font-mono">
+                              {entry.domain}
+                            </Badge>
+                            <Badge variant="warning">
+                              Old version: {entry.old_version_status}
+                            </Badge>
+                          </div>
+                          <p className="text-xs sm:text-[13px] font-medium text-on-surface mt-0.5">
+                            {entry.summary}
+                          </p>
+                        </div>
+                        <span className="font-mono text-[11px] text-on-surface-variant">
+                          {entry.detected_at}
+                        </span>
+                      </div>
+                    ))}
               </div>
             </div>
           </div>
         )}
+
+        {/* Tab 4: Admin-Only Eval Lab */}
+        {activeTab === "eval" && <EvalLabTab />}
       </main>
     </div>
   );

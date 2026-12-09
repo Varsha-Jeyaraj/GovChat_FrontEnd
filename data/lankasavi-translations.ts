@@ -92,7 +92,7 @@ export interface UIStrings {
 
 export const UI_STRINGS: Record<Language, UIStrings> = {
   en: {
-    appName: "LankaSavi",
+    appName: "LankaCivic",
     appTagline: "Public Info AI",
     newChat: "New chat",
     searchPlaceholder: "Search conversations...",
@@ -124,11 +124,11 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     voiceListening: "Listening...",
     send: "Send",
     trustFooterDisclaimer:
-      "LankaSavi grounds answers in verified Sri Lankan public sources. Not an official government endorsement.",
+      "LankaCivic grounds answers in verified Sri Lankan public sources. Not an official government endorsement.",
     trustBannerTitle: "Grounded in official public records",
     trustBannerBody:
       "Every factual summary cites Sri Lankan ministries, gazettes, circulars, or statutory bodies. Always verify time-sensitive fees or deadlines via the linked source.",
-    lankasaviAnswer: "LankaSavi Answer",
+    lankasaviAnswer: "LankaCivic Answer",
     sampleUiPreview: "Verified Summary",
     listen: "Listen",
     stopListening: "Stop audio",
@@ -176,12 +176,12 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     preferredLangTitle: "Preferred response language",
     demoStatesTitle: "Test interaction states",
     demoStatesDesc:
-      "Preview how LankaSavi handles outdated circulars or queries without reliable official data.",
+      "Preview how LankaCivic handles outdated circulars or queries without reliable official data.",
     triggerOutdatedDemo: "Preview outdated warning",
     triggerNoInfoDemo: "Preview no-source state",
     reportModalTitle: "Report incorrect or outdated information",
     reportModalDesc:
-      "Help keep LankaSavi accurate. Tell us what looks wrong or superseded so it can be reviewed against official records.",
+      "Help keep LankaCivic accurate. Tell us what looks wrong or superseded so it can be reviewed against official records.",
     reportReasonLabel: "Issue type",
     reportDetailsLabel: "Details (optional)",
     reportSubmit: "Submit report",
@@ -195,7 +195,7 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     readInOtherLang: "Switch response language",
   },
   si: {
-    appName: "LankaSavi",
+    appName: "LankaCivic",
     appTagline: "මහජන තොරතුරු AI",
     newChat: "නව සංවාදයක්",
     searchPlaceholder: "සංවාද සොයන්න...",
@@ -227,11 +227,11 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     voiceListening: "සවන් දෙමින්...",
     send: "යවන්න",
     trustFooterDisclaimer:
-      "LankaSavi පිළිතුරු සපයන්නේ තහවුරු කළ ශ්‍රී ලංකා රාජ්‍ය මූලාශ්‍ර මතයි. මෙය නිල රජයේ අනුමැතියක් නොවේ.",
+      "LankaCivic පිළිතුරු සපයන්නේ තහවුරු කළ ශ්‍රී ලංකා රාජ්‍ය මූලාශ්‍ර මතයි. මෙය නිල රජයේ අනුමැතියක් නොවේ.",
     trustBannerTitle: "නිල රාජ්‍ය ලේඛන මත පදනම් වේ",
     trustBannerBody:
       "සෑම කරුණුමය පිළිතුරක්ම ශ්‍රී ලංකාවේ අමාත්‍යාංශ, ගැසට් පත්‍ර හෝ චක්‍රලේඛ උපුටා දක්වයි. ගාස්තු හා දිනයන් සබැඳි මූලාශ්‍රයෙන් තහවුරු කර ගන්න.",
-    lankasaviAnswer: "LankaSavi පිළිතුර",
+    lankasaviAnswer: "LankaCivic පිළිතුර",
     sampleUiPreview: "තහවුරු කළ සාරාංශය",
     listen: "අසන්න",
     stopListening: "නවත්වන්න",
@@ -294,7 +294,7 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     readInOtherLang: "පිළිතුරු භාෂාව මාරු කරන්න",
   },
   ta: {
-    appName: "LankaSavi",
+    appName: "LankaCivic",
     appTagline: "பொது தகவல் AI",
     newChat: "புதிய உரையாடல்",
     searchPlaceholder: "உரையாடல்களைத் தேடு...",
@@ -326,11 +326,11 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     voiceListening: "கேட்கிறது...",
     send: "அனுப்பு",
     trustFooterDisclaimer:
-      "LankaSavi சரிபார்க்கப்பட்ட இலங்கை பொது ஆதாரங்களின் அடிப்படையில் பதிலளிக்கிறது. இது அரசாங்கத்தின் அதிகாரப்பூர்வ ஒப்புதல் அல்ல.",
+      "LankaCivic சரிபார்க்கப்பட்ட இலங்கை பொது ஆதாரங்களின் அடிப்படையில் பதிலளிக்கிறது. இது அரசாங்கத்தின் அதிகாரப்பூர்வ ஒப்புதல் அல்ல.",
     trustBannerTitle: "அதிகாரப்பூர்வ பொது பதிவுகளின் அடிப்படையில்",
     trustBannerBody:
       "ஒவ்வொரு பதிலும் இலங்கை அமைச்சுகள், வர்த்தமானிகள் அல்லது சுற்றறிக்கைகளை மேற்கோள் காட்டுகிறது. கட்டணங்கள் மற்றும் திகதிகளை இணைக்கப்பட்ட மூலத்தில் உறுதிப்படுத்தவும்.",
-    lankasaviAnswer: "LankaSavi பதில்",
+    lankasaviAnswer: "LankaCivic பதில்",
     sampleUiPreview: "சரிபார்க்கப்பட்ட சுருக்கம்",
     listen: "கேளுங்கள்",
     stopListening: "நிறுத்து",

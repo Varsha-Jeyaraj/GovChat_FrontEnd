@@ -1959,7 +1959,7 @@ export const RESPONSE_TEMPLATES: Record<
         type: "outdated",
         title: "Outdated information warning",
         message:
-          "This cited circular (July 2023) is marked Superseded. LankaSavi highlights outdated records so citizens do not rely on expired rates.",
+          "This cited circular (July 2023) is marked Superseded. LankaCivic highlights outdated records so citizens do not rely on expired rates.",
       },
       sources: [OFFICIAL_SOURCES.outdatedTariffGazette],
       followUps: [
@@ -2021,10 +2021,10 @@ export const RESPONSE_TEMPLATES: Record<
         "No verified Sri Lankan government circular, gazette, or official ministry record could be found to reliably answer this specific query.",
       sections: [
         {
-          heading: "What LankaSavi checked",
+          heading: "What LankaCivic checked",
           bullets: [
             { label: "Official repositories searched", text: "Department of Government Printing (documents.gov.lk), ministry portals (gov.lk), Central Bank, and statutory directories." },
-            { label: "Why no answer is generated", text: "To protect citizens from inaccurate or unverified claims, LankaSavi does not guess policies, private fees, or unofficial rumours." },
+            { label: "Why no answer is generated", text: "To protect citizens from inaccurate or unverified claims, LankaCivic does not guess policies, private fees, or unofficial rumours." },
           ],
         },
         {
@@ -2342,7 +2342,7 @@ export function resolveMockResponse(
               { label: "File received", text: attachmentName },
               {
                 label: "Next step",
-                text: "In production RAG mode, LankaSavi extracts clauses, translates Sinhala/Tamil/English notices, and matches them against official gazettes on documents.gov.lk.",
+                text: "In production RAG mode, LankaCivic extracts clauses, translates Sinhala/Tamil/English notices, and matches them against official gazettes on documents.gov.lk.",
               },
             ],
           },

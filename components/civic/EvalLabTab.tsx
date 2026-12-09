@@ -12,6 +12,7 @@ import {
 import { EvalMetricsResponse, SyncStatusResponse } from "@/types/api";
 import { civicClient } from "@/api/client";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function EvalLabTab() {
   const [metrics, setMetrics] = useState<EvalMetricsResponse | null>(null);
@@ -24,8 +25,34 @@ export function EvalLabTab() {
 
   if (!metrics) {
     return (
-      <div className="p-6 text-sm text-on-surface-variant">
-        Loading evaluation benchmarks...
+      <div className="flex flex-col gap-5" aria-label="Loading evaluation benchmarks">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="bg-surface border border-outline-variant rounded-2xl p-4 flex flex-col gap-2.5 shadow-xs"
+            >
+              <Skeleton className="h-3 w-36" />
+              <Skeleton className="h-7 w-24" />
+              <Skeleton className="h-3 w-44" />
+            </div>
+          ))}
+        </div>
+        <div className="bg-surface border border-outline-variant rounded-2xl p-5 flex flex-col gap-4 shadow-xs">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-5 w-64" />
+            <Skeleton className="h-5 w-28 rounded-full" />
+          </div>
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div key={idx} className="flex flex-col gap-2">
+              <div className="flex justify-between">
+                <Skeleton className="h-3.5 w-40" />
+                <Skeleton className="h-3.5 w-32" />
+              </div>
+              <Skeleton className="h-2.5 w-full rounded-full" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -64,7 +91,7 @@ export function EvalLabTab() {
           <div className="flex items-center gap-2">
             <FlaskConical className="w-5 h-5 text-primary" aria-hidden="true" />
             <h2 className="font-headline text-lg font-bold text-primary">
-              Eval Lab — Baseline vs. 3-Agent Hybrid RAG
+              Eval Lab — Baseline vs. Hybrid RAG
             </h2>
           </div>
           <p className="text-xs text-on-surface-variant mt-0.5">
@@ -116,7 +143,7 @@ export function EvalLabTab() {
                 metrics.baseline_flat_vector.pronunciation_recall) *
                 100
             )}
-            % via Sub-Agent 1 normalization
+            % via query normalization
           </span>
         </div>
 
@@ -149,7 +176,7 @@ export function EvalLabTab() {
             </span>
             <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
               <span className="w-2.5 h-2.5 rounded-sm bg-primary" />
-              LankaSavi 3-Agent Hybrid
+              LankaCivic Hybrid
             </span>
           </div>
         </div>

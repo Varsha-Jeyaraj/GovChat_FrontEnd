@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { PulseLoader } from "react-spinners";
 import {
   AlertTriangle,
   ArrowUp,
   CheckCircle2,
   FileText,
   HeartHandshake,
-  Loader2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -27,6 +27,7 @@ import {
 } from "@/types/api";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { AttachmentDrop, AttachmentVerificationCard } from "./AttachmentDrop";
 
@@ -43,6 +44,7 @@ interface ChatPaneProps {
   language: LanguageCode;
   messages: PluginMessageItem[];
   isGenerating: boolean;
+  isLoadingSession?: boolean;
   detectedEmotion?: EmotionType;
   lastAnalyzedDoc?: DocumentAnalyzeResponse | null;
   onSendMessage: (text: string) => void;
@@ -51,30 +53,207 @@ interface ChatPaneProps {
   onSelectCitation: (citation: Citation) => void;
 }
 
-const STARTER_PROMPTS = [
+const WELCOME_COPY: Record<
+  LanguageCode,
   {
-    badge: "Home Death • SinGlish",
-    text: "thaththa nathi una, grama sevaka lagata yanna onada?",
+    badge: string;
+    title: string;
+    subtitle: string;
+    placeholder: string;
+  }
+> = {
+  en: {
+    badge: "Verified Sri Lankan Public Information AI",
+    title: "Your trusted guide to Sri Lanka.",
+    subtitle:
+      "Ask in English, සිංහල, or தமிழ். Upload Form B33 / GN Reports / NICs or use Voice to receive verified instructions and live action checklists.",
+    placeholder: "Ask anything about Sri Lankan public services...",
   },
-  {
-    badge: "Hospital Death • Form B33",
-    text: "How do I register a hospital death and get Form B33?",
+  si: {
+    badge: "තහවුරු කළ ශ්‍රී ලංකා රාජ්‍ය තොරතුරු AI",
+    title: "ශ්‍රී ලංකාව පිළිබඳ ඔබේ විශ්වාසදායක මඟ පෙන්වන්නා.",
+    subtitle:
+      "සිංහල, ඉංග්‍රීසි හෝ දෙමළ භාෂාවෙන් විමසන්න. Form B33 / ග්‍රාම නිලධාරී වාර්තා උඩුගත කර හෝ හඬ මගින් නිල පියවර ලබා ගන්න.",
+    placeholder: "ශ්‍රී ලංකාවේ රාජ්‍ය සේවා ගැන ඕනෑම දෙයක් අසන්න...",
   },
-  {
-    badge: "Pensions • W&OP & Gratuity",
-    text: "How does a spouse claim W&OP pension and death gratuity?",
+  ta: {
+    badge: "சரிபார்க்கப்பட்ட இலங்கை பொது தகவல் AI",
+    title: "இலங்கை குறித்த உங்கள் நம்பகமான வழிகாட்டி.",
+    subtitle:
+      "தமிழ், ஆங்கிலம் அல்லது சிங்களத்தில் கேளுங்கள். Form B33 / கிராம அலுவலர் அறிக்கைகளைப் பதிவேற்றி அல்லது குரல் மூலம் அதிகாரப்பூர்வ வழிகாட்டுதலைப் பெறுங்கள்.",
+    placeholder: "இலங்கை பொது சேவைகள் பற்றி எதையும் கேளுங்கள்...",
   },
-  {
-    badge: "e-BMD • Copies & Late Filing",
-    text: "How do I get certified or translated death certificate copies?",
+  auto: {
+    badge: "Verified Sri Lankan Public Information AI",
+    title: "Your trusted guide to Sri Lanka.",
+    subtitle:
+      "Ask in English, සිංහල, தமிழ், or SinGlish/TanGlish. Upload Form B33 / GN Reports / NICs or use Voice to receive verified instructions and live action checklists.",
+    placeholder: "Type in EN / සිංහල / தமிழ் / SinGlish...",
   },
-];
+};
+
+const STARTER_PROMPTS_BY_LANG: Record<
+  LanguageCode,
+  { badge: string; text: string }[]
+> = {
+  en: [
+    {
+      badge: "Home Death • RGD",
+      text: "My father passed away at home. Do I need to go to the Grama Niladhari?",
+    },
+    {
+      badge: "Hospital Death • Form B33",
+      text: "How do I register a hospital death and get Form B33?",
+    },
+    {
+      badge: "Pensions • W&OP & Gratuity",
+      text: "How does a spouse claim W&OP pension and death gratuity?",
+    },
+    {
+      badge: "e-BMD • Copies & Late Filing",
+      text: "How do I get certified or translated death certificate copies?",
+    },
+  ],
+  si: [
+    {
+      badge: "නිවසේ මරණ • ග්‍රාම නිලධාරී",
+      text: "තාත්තා නිවසේදී නැති වුණා, ග්‍රාම නිලධාරී ළඟට යන්න ඕනෑද?",
+    },
+    {
+      badge: "රෝහල් මරණ • Form B33",
+      text: "රෝහලේදී සිදු වූ මරණයක් ලියාපදිංචි කර Form B33 ලබා ගන්නේ කෙසේද?",
+    },
+    {
+      badge: "විශ්‍රාම වැටුප් • W&OP සහ පාරිතෝෂිකය",
+      text: "වැන්දඹු හා අනත්දරු විශ්‍රාම වැටුප (W&OP) සහ මරණ පාරිතෝෂිකය ඉල්ලුම් කරන්නේ කෙසේද?",
+    },
+    {
+      badge: "e-BMD • පිටපත් සහ පරිවර්තන",
+      text: "මරණ සහතිකයේ සහතික කළ පිටපත් හෝ පරිවර්තන ලබා ගන්නේ කෙසේද?",
+    },
+  ],
+  ta: [
+    {
+      badge: "வீட்டு மரணம் • கிராம அலுவலர்",
+      text: "அப்பா வீட்டில் இறந்துவிட்டார், கிராம அலுவலரிடம் செல்ல வேண்டுமா?",
+    },
+    {
+      badge: "வைத்தியசாலை மரணம் • Form B33",
+      text: "மருத்துவமனையில் நிகழ்ந்த இறப்பைப் பதிவு செய்து Form B33 பெறுவது எப்படி?",
+    },
+    {
+      badge: "ஓய்வூதியம் • W&OP & பணிக்கொடை",
+      text: "W&OP ஓய்வூதியம் மற்றும் இறப்புப் பணிக்கொடை கோருவது எப்படி?",
+    },
+    {
+      badge: "e-BMD • பிரதிகள் & மொழிபெயர்ப்பு",
+      text: "இறப்புச் சான்றிதழின் சான்றளிக்கப்பட்ட பிரதிகள் அல்லது மொழிபெயர்ப்புகளைப் பெறுவது எப்படி?",
+    },
+  ],
+  auto: [
+    {
+      badge: "Home Death • SinGlish",
+      text: "thaththa nathi una, grama sevaka lagata yanna onada?",
+    },
+    {
+      badge: "Hospital Death • Form B33",
+      text: "How do I register a hospital death and get Form B33?",
+    },
+    {
+      badge: "Pensions • W&OP & Gratuity",
+      text: "How does a spouse claim W&OP pension and death gratuity?",
+    },
+    {
+      badge: "e-BMD • Copies & Late Filing",
+      text: "How do I get certified or translated death certificate copies?",
+    },
+  ],
+};
+
+const THINKING_PHRASES: Record<"en" | "si" | "ta", string[]> = {
+  en: [
+    "Thinking...",
+    "Searching public records...",
+    "Checking official circulars...",
+    "Preparing a clear answer...",
+  ],
+  si: [
+    "සිතමින්...",
+    "රාජ්‍ය ලේඛන පරීක්ෂා කරමින්...",
+    "නිල චක්‍රලේඛ තහවුරු කරමින්...",
+    "පැහැදිලි පිළිතුරක් සකසමින්...",
+  ],
+  ta: [
+    "சிந்திக்கிறது...",
+    "அரச பதிவுகளைத் தேடுகிறது...",
+    "அதிகாரப்பூர்வ சுற்றறிக்கைகளைச் சரிபார்க்கிறது...",
+    "தெளிவான பதிலைத் தயாரிக்கிறது...",
+  ],
+};
+
+function ChatGptThinkingIndicator({ language }: { language: LanguageCode }) {
+  const [step, setStep] = useState(0);
+  const langKey: "en" | "si" | "ta" =
+    language === "si" || language === "ta" ? language : "en";
+  const phrases = THINKING_PHRASES[langKey];
+
+  useEffect(() => {
+    const timers = [
+      window.setTimeout(() => setStep(1), 3200),
+      window.setTimeout(() => setStep(2), 6800),
+      window.setTimeout(() => setStep(3), 10800),
+    ];
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const currentPhrase = phrases[Math.min(step, phrases.length - 1)];
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-center gap-3 py-3 px-1"
+    >
+      <PulseLoader
+        color="var(--primary)"
+        size={6}
+        margin={4}
+        speedMultiplier={0.48}
+        aria-label="Loading"
+      />
+
+      {/* Morphing text across time */}
+      <div className="relative h-5 overflow-hidden flex items-center">
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={currentPhrase}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.45, ease: "easeInOut" }}
+            lang={langKey}
+            className={cn(
+              "text-sm font-medium text-on-surface-variant",
+              langKey === "si" && "font-si",
+              langKey === "ta" && "font-ta"
+            )}
+          >
+            {currentPhrase}
+          </motion.span>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
 
 export function ChatPane({
   sessionId,
   language,
   messages,
   isGenerating,
+  isLoadingSession = false,
   detectedEmotion,
   lastAnalyzedDoc,
   onSendMessage,
@@ -83,6 +262,7 @@ export function ChatPane({
   onSelectCitation,
 }: ChatPaneProps) {
   const [inputValue, setInputValue] = useState("");
+  const [textareaHeight, setTextareaHeight] = useState<number>(36);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -90,6 +270,20 @@ export function ChatPane({
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, isGenerating]);
+
+  // Smoothly auto-grow / shrink composer height so mobile users always see long typed text
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const maxCap =
+      typeof window !== "undefined"
+        ? Math.min(240, Math.round(window.innerHeight * 0.36))
+        : 220;
+    const nextHeight = Math.max(36, Math.min(el.scrollHeight, maxCap));
+    el.style.height = `${nextHeight}px`;
+    setTextareaHeight(nextHeight);
+  }, [inputValue]);
 
   useEffect(() => {
     return () => {
@@ -103,13 +297,16 @@ export function ChatPane({
     detectedEmotion === "grieving_distressed" ||
     detectedEmotion === "urgent_panicked";
 
+  const welcomeCopy = WELCOME_COPY[language] || WELCOME_COPY.en;
+  const starterPrompts =
+    STARTER_PROMPTS_BY_LANG[language] || STARTER_PROMPTS_BY_LANG.en;
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     const trimmed = inputValue.trim();
     if (!trimmed || isGenerating) return;
     onSendMessage(trimmed);
     setInputValue("");
-    if (textareaRef.current) textareaRef.current.style.height = "auto";
   };
 
   const handleSpeak = (msgId: string, res: ChatResponse) => {
@@ -139,7 +336,6 @@ export function ChatPane({
         : res.detected_language === "ta"
         ? "ta-LK"
         : "en-US";
-    // Emotion-paced slower playback when distressed/grieving
     utterance.rate =
       res.detected_emotion === "grieving_distressed" ? 0.85 : 0.98;
     utterance.onend = () => setSpeakingMsgId(null);
@@ -162,36 +358,93 @@ export function ChatPane({
 
       {/* Message Scroll Area */}
       <div className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 flex flex-col gap-4">
-        {messages.length === 0 ? (
+        {isLoadingSession ? (
+          <div
+            aria-label="Loading conversation"
+            className="flex flex-col gap-4 max-w-3xl w-full mx-auto py-2"
+          >
+            <div className="flex justify-end">
+              <Skeleton className="h-10 w-56 sm:w-72 rounded-2xl rounded-tr-sm" />
+            </div>
+            <div className="bg-surface border border-outline-variant rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-2xs">
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton className="h-5 w-40 rounded-full" />
+                <Skeleton className="h-6 w-16 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-3.5 w-full" />
+              <Skeleton className="h-3.5 w-11/12" />
+              <Skeleton className="h-3.5 w-4/5" />
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-outline-variant">
+                <Skeleton className="h-6 w-36 rounded-full" />
+                <Skeleton className="h-6 w-32 rounded-full" />
+              </div>
+            </div>
+          </div>
+        ) : messages.length === 0 ? (
           <div className="flex flex-col items-center text-center gap-5 my-auto py-4 max-w-2xl mx-auto">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-container text-on-accent-container border border-accent/40 text-xs font-semibold">
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span>Verified Sri Lankan Public Information AI</span>
+              <span
+                lang={language === "auto" ? "en" : language}
+                className={cn(
+                  language === "si" && "font-si",
+                  language === "ta" && "font-ta"
+                )}
+              >
+                {welcomeCopy.badge}
+              </span>
             </div>
 
             <div className="flex flex-col gap-2">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-primary text-balance">
-                Your trusted guide to Sri Lanka.
+              <h1
+                lang={language === "auto" ? "en" : language}
+                className={cn(
+                  "font-display text-2xl sm:text-3xl font-bold text-primary text-balance",
+                  language === "si" && "font-si leading-snug",
+                  language === "ta" && "font-ta leading-snug"
+                )}
+              >
+                {welcomeCopy.title}
               </h1>
-              <p className="text-sm text-on-surface-variant max-w-xl leading-relaxed">
-                Ask in English, සිංහල, தமிழ், or SinGlish/TanGlish. Upload Form
-                B33 / GN Reports / NICs or use Voice to receive verified
-                instructions and live action checklists.
+              <p
+                lang={language === "auto" ? "en" : language}
+                className={cn(
+                  "text-sm text-on-surface-variant max-w-xl leading-relaxed",
+                  language === "si" && "font-si",
+                  language === "ta" && "font-ta"
+                )}
+              >
+                {welcomeCopy.subtitle}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
-              {STARTER_PROMPTS.map((item) => (
+              {starterPrompts.map((item) => (
                 <button
                   key={item.text}
                   type="button"
                   onClick={() => onSendMessage(item.text)}
                   className="p-3.5 rounded-xl bg-surface border border-outline-variant hover:border-secondary hover:bg-primary-container/40 transition-colors cursor-pointer flex flex-col gap-1.5"
                 >
-                  <span className="text-[11px] font-semibold text-primary">
+                  <span
+                    lang={language === "auto" ? "en" : language}
+                    className={cn(
+                      "text-[11px] font-semibold text-primary",
+                      language === "si" && "font-si",
+                      language === "ta" && "font-ta"
+                    )}
+                  >
                     {item.badge}
                   </span>
-                  <span className="text-xs sm:text-[13px] text-on-surface leading-snug">
+                  <span
+                    lang={language === "auto" ? "en" : language}
+                    className={cn(
+                      "text-xs sm:text-[13px] text-on-surface leading-snug",
+                      language === "si" && "font-si",
+                      language === "ta" && "font-ta"
+                    )}
+                  >
                     {item.text}
                   </span>
                 </button>
@@ -266,7 +519,7 @@ export function ChatPane({
                         )}
                       </span>
                       <span className="text-xs font-semibold text-primary">
-                        LankaSavi Civic AI
+                        LankaCivic AI
                       </span>
                       <Badge variant="outline" className="uppercase text-[10px]">
                         {res.detected_language}
@@ -320,12 +573,15 @@ export function ChatPane({
                     </div>
                   )}
 
-                  {/* Normalized Queries (Sub-Agent 1 Pronunciation Fixes) */}
+                  {/* Normalized Queries */}
                   {res.normalized_queries && (
                     <div className="rounded-xl bg-primary-container/60 border border-secondary/20 px-3 py-2 flex flex-col gap-1 text-xs">
                       <span className="font-semibold text-primary flex items-center gap-1">
-                        <Sparkles className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
-                        <span>Sub-Agent 1 Query Normalization:</span>
+                        <Sparkles
+                          className="w-3.5 h-3.5 text-secondary"
+                          aria-hidden="true"
+                        />
+                        <span>Understood as:</span>
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {res.normalized_queries.canonical_terms.map((term) => (
@@ -344,7 +600,7 @@ export function ChatPane({
                   <div
                     lang={res.detected_language}
                     className={cn(
-                      "text-[14.5px] leading-relaxed text-on-surface flex flex-col gap-2.5 [&_h3]:font-headline [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-primary [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:bg-surface-container [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border-t [&_td]:border-outline-variant [&_td]:px-3 [&_td]:py-2 [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-3 [&_blockquote]:text-on-surface-variant",
+                      "text-[15px] sm:text-[14.5px] leading-relaxed text-on-surface flex flex-col gap-2.5 overflow-x-auto [&_h3]:font-headline [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-primary [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:bg-surface-container [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border-t [&_td]:border-outline-variant [&_td]:px-3 [&_td]:py-2 [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-3 [&_blockquote]:text-on-surface-variant",
                       res.detected_language === "si" && "font-si",
                       res.detected_language === "ta" && "font-ta"
                     )}
@@ -390,7 +646,10 @@ export function ChatPane({
                             )}
                           >
                             {cit.status === "active" && (
-                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                              <CheckCircle2
+                                className="w-3 h-3"
+                                aria-hidden="true"
+                              />
                             )}
                             {cit.status === "superseded"
                               ? "Superseded"
@@ -404,13 +663,13 @@ export function ChatPane({
 
                 {/* Quick Replies */}
                 {res.quick_replies.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 px-1">
+                  <div className="flex flex-wrap gap-2 px-0.5">
                     {res.quick_replies.map((reply) => (
                       <button
                         key={reply}
                         type="button"
                         onClick={() => onSendMessage(reply)}
-                        className="px-3 py-1.5 rounded-full bg-surface border border-outline-variant hover:border-secondary hover:bg-primary-container text-xs font-medium text-on-surface transition-colors cursor-pointer"
+                        className="min-h-[38px] px-3.5 py-2 rounded-full bg-surface border border-outline-variant hover:border-secondary hover:bg-primary-container text-xs font-medium text-on-surface transition-colors cursor-pointer text-left"
                       >
                         {reply}
                       </button>
@@ -422,50 +681,42 @@ export function ChatPane({
           })
         )}
 
-        {isGenerating && (
-          <div className="bg-surface border border-outline-variant rounded-2xl p-4 flex items-center gap-2.5 text-xs text-on-surface-variant">
-            <Loader2
-              className="w-4 h-4 animate-spin text-secondary"
-              aria-hidden="true"
-            />
-            <span>
-              Running 3-Agent Hybrid RAG (Normalization → Grounding →
-              Verification)...
-            </span>
-          </div>
-        )}
+        {/* ChatGPT-Style Minimal Morphing Thinking Indicator */}
+        {isGenerating && <ChatGptThinkingIndicator language={language} />}
 
         <div ref={endRef} />
       </div>
 
-      {/* Bottom Input Bar */}
-      <div className="shrink-0 border-t border-outline-variant bg-background px-3 sm:px-5 py-2.5 flex flex-col gap-1.5">
+      {/* Bottom Input Bar (Mobile Safe-Area + Smooth Auto-Grow) */}
+      <div className="shrink-0 border-t border-outline-variant bg-background px-2.5 sm:px-5 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5">
         <form
           onSubmit={handleSubmit}
-          className="bg-surface border border-outline-variant rounded-2xl p-2.5 shadow-xs flex flex-col gap-2 focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary/15"
+          className="bg-surface border border-outline-variant rounded-2xl p-2.5 sm:p-3 shadow-xs flex flex-col gap-2 focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary/15"
         >
           <textarea
             ref={textareaRef}
             rows={1}
             value={inputValue}
-            onChange={(e) => {
-              setInputValue(e.target.value);
-              e.target.style.height = "auto";
-              e.target.style.height = `${Math.min(e.target.scrollHeight, 140)}px`;
-            }}
+            onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 handleSubmit();
               }
             }}
-            placeholder="Type in EN / සිංහල / தமிழ் / SinGlish..."
-            aria-label="Ask anything about Sri Lankan public services"
-            className="w-full resize-none border-0 bg-transparent px-1.5 py-1 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none max-h-36"
+            style={{ height: `${textareaHeight}px` }}
+            lang={language === "auto" ? "en" : language}
+            placeholder={welcomeCopy.placeholder}
+            aria-label={welcomeCopy.placeholder}
+            className={cn(
+              "w-full resize-none border-0 bg-transparent px-1.5 py-1 text-[16px] sm:text-sm leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:outline-none transition-[height] duration-150 ease-out overflow-y-auto",
+              language === "si" && "font-si",
+              language === "ta" && "font-ta"
+            )}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
               <AttachmentDrop
                 disabled={isGenerating}
                 lastAnalyzedDoc={lastAnalyzedDoc}
@@ -484,19 +735,19 @@ export function ChatPane({
               type="submit"
               disabled={!inputValue.trim() || isGenerating}
               className={cn(
-                "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer",
+                "inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0",
                 inputValue.trim() && !isGenerating
                   ? "bg-primary text-on-primary hover:bg-secondary"
                   : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"
               )}
             >
               <span>Send</span>
-              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowUp className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
             </button>
           </div>
         </form>
 
-        <p className="text-[11px] text-on-surface-variant text-center">
+        <p className="text-[11px] text-on-surface-variant text-center leading-snug">
           Grounded in verified Sri Lankan official portals. Verify time-sensitive
           fees with your Divisional Secretariat.
         </p>

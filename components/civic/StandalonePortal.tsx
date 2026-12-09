@@ -2,96 +2,57 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import {
   AppWindow,
-  Building2,
-  Clock,
-  FileCheck2,
-  FileWarning,
-  HeartPulse,
-  Hospital,
+  History,
   Landmark,
   Lock,
   MessageSquare,
-  PanelLeftClose,
   Plus,
-  Scale,
-  ShieldAlert,
   Trash2,
-  Wallet,
   X,
 } from "lucide-react";
-import { ChatSessionSummary } from "@/types/api";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { ChatSessionSummary, LanguageCode } from "@/types/api";
 import { civicClient } from "@/api/client";
-import { cn } from "@/lib/utils";
+import { DomainAccordion } from "./DomainAccordion";
 import { LankaCivicPlugin, LankaCivicPluginHandle } from "./PluginWidget";
 
-const QUICK_SCENARIOS = [
-  {
-    label: "SinGlish: Home Death Guide",
-    prompt: "thaththa nathi una, grama sevaka lagata yanna onada?",
-  },
-  {
-    label: "Auto-Strike: Informed GN",
-    prompt: "I already informed the GN",
-  },
-  {
-    label: "PII Block Safety Test",
-    prompt: "My NIC is 199512345678, how do I apply?",
-  },
-];
-
-const TOPIC_PROMPTS = [
-  {
-    label: "Home Natural Death (RGD)",
-    icon: HeartPulse,
-    prompt: "thaththa nathi una, grama sevaka lagata yanna onada?",
-  },
-  {
-    label: "Hospital Death (Form B33)",
-    icon: Hospital,
-    prompt: "How do I register a hospital death and get Form B33?",
-  },
-  {
-    label: "Sudden / Inquest (Form B18)",
-    icon: Scale,
-    prompt: "What is the procedure for a sudden or accidental death inquest?",
-  },
-  {
-    label: "Late Registration (> 3 mo)",
-    icon: Clock,
-    prompt: "How do I register an unregistered death after 3 months?",
-  },
-  {
-    label: "Death Gratuity & W&OP Pension",
-    icon: Wallet,
-    prompt: "How does a spouse claim W&OP pension and death gratuity?",
-  },
-  {
-    label: "e-BMD Copies & Translations",
-    icon: FileCheck2,
-    prompt: "How do I obtain certified or translated death certificate copies?",
-  },
-  {
-    label: "Divisional Secretariat / eDS",
-    icon: Building2,
-    prompt: "Death registration process",
-  },
-];
-
-export function StandalonePortal() {
-  const [sidebarOpenDesktop, setSidebarOpenDesktop] = useState(true);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+function PortalShell() {
+  const { open, setOpen, setOpenMobile, isMobile, state } = useSidebar();
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([]);
+  const [sessionsLoading, setSessionsLoading] = useState<boolean>(true);
   const [activeSessionId, setActiveSessionId] = useState<string>("");
+  const [activeLanguage, setActiveLanguage] = useState<LanguageCode>("en");
   const pluginRef = useRef<LankaCivicPluginHandle>(null);
 
   const refreshSessions = useCallback(() => {
     civicClient
       .listSessions()
       .then((list) => setSessions(list))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setSessionsLoading(false));
   }, []);
 
   useEffect(() => {
@@ -100,18 +61,18 @@ export function StandalonePortal() {
 
   const triggerPrompt = (text: string) => {
     pluginRef.current?.sendMessage(text);
-    setMobileDrawerOpen(false);
+    setOpenMobile(false);
   };
 
   const triggerNewChat = () => {
     pluginRef.current?.resetChat();
-    setMobileDrawerOpen(false);
+    setOpenMobile(false);
   };
 
   const handleSelectSession = async (sessionId: string) => {
     await pluginRef.current?.loadSession(sessionId);
     setActiveSessionId(sessionId);
-    setMobileDrawerOpen(false);
+    setOpenMobile(false);
   };
 
   const handleDeleteSession = async (
@@ -126,270 +87,266 @@ export function StandalonePortal() {
     refreshSessions();
   };
 
-  const renderSidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col bg-surface text-on-surface select-none overflow-hidden">
-      {/* Pinned Top Section: Brand & New Chat */}
-      <div className="shrink-0 flex flex-col gap-3.5 p-4 pb-3 border-b border-outline-variant/70 bg-surface">
-        {/* Brand */}
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={triggerNewChat}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
-          >
-            <span className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center border border-accent/60 shadow-xs shrink-0">
-              <Landmark className="w-5 h-5 text-accent" aria-hidden="true" />
-            </span>
-            <div className="flex flex-col">
-              <span className="font-headline text-base font-bold text-primary leading-tight">
-                LankaSavi
-              </span>
-              <span className="text-[11px] font-medium text-on-surface-variant">
-                Civic AI • Phase 1 Ready
-              </span>
-            </div>
-          </button>
-
-          {isMobile ? (
-            <button
-              type="button"
-              onClick={() => setMobileDrawerOpen(false)}
-              aria-label="Close menu"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSidebarOpenDesktop(false)}
-              aria-label="Collapse sidebar"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer"
-            >
-              <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={triggerNewChat}
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary hover:bg-secondary font-semibold text-sm transition-colors cursor-pointer"
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>New chat</span>
-        </button>
-      </div>
-
-      {/* Scrollable Middle Section */}
-      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-3.5 p-4 pt-3">
-
-        {/* Backend Session History */}
-        {sessions.some((s) => s.message_count > 0) && (
-          <div className="flex flex-col gap-1 pt-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant px-2">
-              Recent Conversations
-            </span>
-            {sessions
-              .filter((s) => s.message_count > 0)
-              .slice(0, 6)
-              .map((sess) => {
-                const isActive = sess.session_id === activeSessionId;
-                return (
-                  <div
-                    key={sess.session_id}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => void handleSelectSession(sess.session_id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        void handleSelectSession(sess.session_id);
-                      }
-                    }}
-                    className={cn(
-                      "group w-full flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer",
-                      isActive
-                        ? "bg-primary-container text-primary font-semibold"
-                        : "text-on-surface hover:bg-surface-container"
-                    )}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <MessageSquare
-                        className="w-3.5 h-3.5 text-on-surface-variant shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{sess.title}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) =>
-                        void handleDeleteSession(e, sess.session_id)
-                      }
-                      aria-label={`Delete conversation ${sess.title}`}
-                      className="opacity-0 group-hover:opacity-100 p-1 rounded-full text-on-surface-variant hover:text-error cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                  </div>
-                );
-              })}
-          </div>
-        )}
-
-        {/* Demo Scenarios */}
-        <div className="flex flex-col gap-1 pt-1 border-t border-outline-variant">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant px-2">
-            Judge Demo Triggers
-          </span>
-          {QUICK_SCENARIOS.map((sc) => (
-            <button
-              key={sc.label}
-              type="button"
-              onClick={() => triggerPrompt(sc.prompt)}
-              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-medium text-on-surface hover:bg-primary-container/60 transition-colors cursor-pointer"
-            >
-              {sc.label.includes("PII") ? (
-                <ShieldAlert
-                  className="w-3.5 h-3.5 text-warning shrink-0"
-                  aria-hidden="true"
-                />
-              ) : (
-                <FileWarning
-                  className="w-3.5 h-3.5 text-secondary shrink-0"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="truncate">{sc.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Active Backend Domain Guides */}
-        <div className="flex flex-col gap-1 pt-2 border-t border-outline-variant">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant px-2">
-            Death Process &amp; Pensions
-          </span>
-          {TOPIC_PROMPTS.map((tp) => {
-            const Icon = tp.icon;
-            return (
-              <button
-                key={tp.label}
-                type="button"
-                onClick={() => triggerPrompt(tp.prompt)}
-                className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left text-[12.5px] text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-              >
-                <Icon
-                  className="w-4 h-4 text-secondary shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="truncate">{tp.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Integration Entrypoints */}
-        <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant px-2">
-            Modes &amp; Tools
-          </span>
-          <a
-            href="/superapp-demo.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-primary bg-primary-container/70 hover:bg-primary-container transition-colors"
-          >
-            <AppWindow
-              className="w-4 h-4 text-secondary shrink-0"
-              aria-hidden="true"
-            />
-            <span>Superapp Iframe Simulator</span>
-          </a>
-          <Link
-            href="/admin"
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-on-surface hover:bg-surface-container transition-colors"
-          >
-            <Lock className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-            <span>Admin Portal (Add Domains)</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Pinned Citizen Profile Footer */}
-      <div className="shrink-0 p-3.5 border-t border-outline-variant bg-surface">
-        <div className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-container-low border border-outline-variant">
-          <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold shrink-0">
-            NP
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-[13px] font-semibold text-on-surface truncate">
-              Nimali Perera
-            </span>
-            <span className="text-[11.5px] text-on-surface-variant truncate">
-              Colombo • Citizen
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  const nonEmptySessions = sessions.filter((s) => s.message_count > 0);
+  const visibleSessions = nonEmptySessions.slice(0, 4);
+  const isCollapsedIcons = state === "collapsed" && !isMobile;
 
   return (
-    <div className="h-screen w-screen flex bg-background text-on-background overflow-hidden">
-      {/* Desktop Sidebar */}
-      <AnimatePresence initial={false}>
-        {sidebarOpenDesktop && (
-          <motion.aside
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 280, opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="hidden md:flex shrink-0 border-r border-outline-variant bg-surface overflow-hidden h-full"
-          >
-            <div className="w-[280px] h-full">{renderSidebarContent(false)}</div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
-
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileDrawerOpen && (
-          <div className="fixed inset-0 z-50 md:hidden flex">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileDrawerOpen(false)}
-              className="fixed inset-0 bg-primary/40 backdrop-blur-[2px]"
-            />
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.2 }}
-              className="relative z-10 w-72 max-w-[85vw] h-full bg-surface border-r border-outline-variant shadow-xl"
+    <>
+      <Sidebar collapsible="icon" variant="sidebar">
+        {/* Sticky Top Brand & New Chat */}
+        <SidebarHeader className="border-b border-sidebar-border/70">
+          <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center">
+            <button
+              type="button"
+              onClick={triggerNewChat}
+              title="LankaCivic — New chat"
+              className="flex items-center gap-2.5 text-left cursor-pointer min-w-0"
             >
-              {renderSidebarContent(true)}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+              <span className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center border border-accent/60 shadow-xs shrink-0">
+                <Landmark className="w-5 h-5 text-accent" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
+                <span className="font-headline text-base font-bold text-primary leading-tight truncate">
+                  LankaCivic
+                </span>
+                <span className="text-[11px] font-medium text-on-surface-variant truncate">
+                  Public Information AI
+                </span>
+              </div>
+            </button>
 
-      {/* Embedded LankaCivicPlugin */}
-      <div className="flex-1 min-w-0 h-full overflow-hidden">
+            {isMobile ? (
+              <button
+                type="button"
+                onClick={() => setOpenMobile(false)}
+                aria-label="Close navigation menu"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-sidebar-accent cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <SidebarTrigger className="group-data-[collapsible=icon]:hidden" />
+            )}
+          </div>
+
+          <TooltipPrimitive.Root>
+            <TooltipPrimitive.Trigger asChild>
+              <button
+                type="button"
+                onClick={triggerNewChat}
+                aria-label="New chat"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary hover:bg-secondary font-semibold text-sm transition-all cursor-pointer group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:mx-auto"
+              >
+                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="group-data-[collapsible=icon]:hidden">
+                  New chat
+                </span>
+              </button>
+            </TooltipPrimitive.Trigger>
+            {isCollapsedIcons && (
+              <TooltipPrimitive.Portal>
+                <TooltipPrimitive.Content
+                  side="right"
+                  sideOffset={8}
+                  className="z-50 rounded-lg bg-primary text-on-primary px-2.5 py-1 text-xs font-semibold shadow-md"
+                >
+                  New chat
+                </TooltipPrimitive.Content>
+              </TooltipPrimitive.Portal>
+            )}
+          </TooltipPrimitive.Root>
+        </SidebarHeader>
+
+        {/* Scrollable Navigation Middle */}
+        <SidebarContent>
+          {/* Recent Chats (Always visible, bounded to 4 + Show All link) */}
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
+            <SidebarGroupAction asChild>
+              <Link
+                href="/conversations"
+                onClick={() => setOpenMobile(false)}
+              >
+                {nonEmptySessions.length > 0
+                  ? `Show all (${nonEmptySessions.length}) →`
+                  : "Show all →"}
+              </Link>
+            </SidebarGroupAction>
+            <SidebarGroupContent>
+              {sessionsLoading ? (
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuSkeleton />
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuSkeleton />
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuSkeleton />
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              ) : visibleSessions.length === 0 ? (
+                <p className="px-2.5 py-2 rounded-lg bg-surface-container-low/70 border border-dashed border-outline-variant text-[11.5px] text-on-surface-variant">
+                  No recent chats yet
+                </p>
+              ) : (
+                <SidebarMenu className="max-h-[168px] overflow-y-auto no-scrollbar">
+                  {visibleSessions.map((sess) => {
+                    const isActive = sess.session_id === activeSessionId;
+                    return (
+                      <SidebarMenuItem key={sess.session_id}>
+                        <SidebarMenuButton
+                          size="sm"
+                          isActive={isActive}
+                          onClick={() =>
+                            void handleSelectSession(sess.session_id)
+                          }
+                          className="pr-8"
+                        >
+                          <MessageSquare
+                            className="text-on-surface-variant"
+                            aria-hidden="true"
+                          />
+                          <span>{sess.title}</span>
+                        </SidebarMenuButton>
+                        <SidebarMenuAction
+                          showOnHover
+                          onClick={(e) =>
+                            void handleDeleteSession(e, sess.session_id)
+                          }
+                          aria-label={`Delete conversation ${sess.title}`}
+                        >
+                          <Trash2 className="w-3 h-3" aria-hidden="true" />
+                        </SidebarMenuAction>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              )}
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {/* Collapsible Civic Service Domains */}
+          <DomainAccordion
+            language={activeLanguage}
+            onSelectPrompt={(prompt) => triggerPrompt(prompt)}
+          />
+
+          {/* Modes & Tools */}
+          <SidebarGroup className="border-t border-sidebar-border/70 pt-2">
+            <SidebarGroupLabel>Modes &amp; Tools</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip="Recent & All Conversations"
+                    render={
+                      <Link
+                        href="/conversations"
+                        onClick={() => setOpenMobile(false)}
+                      />
+                    }
+                  >
+                    <History className="text-secondary" aria-hidden="true" />
+                    <span>All Conversations</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip="Superapp Iframe Simulator"
+                    className="bg-primary-container/60 text-primary hover:bg-primary-container font-semibold"
+                    render={
+                      <a
+                        href="/superapp-demo.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                  >
+                    <AppWindow
+                      className="text-secondary"
+                      aria-hidden="true"
+                    />
+                    <span>Superapp Iframe Simulator</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip="Admin Portal"
+                    render={<Link href="/admin" />}
+                  >
+                    <Lock className="text-accent" aria-hidden="true" />
+                    <span>Admin Portal</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        <SidebarSeparator />
+
+        {/* Sticky Bottom Citizen Profile */}
+        <SidebarFooter>
+          <TooltipPrimitive.Root>
+            <TooltipPrimitive.Trigger asChild>
+              <div className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-container-low border border-outline-variant group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:justify-center">
+                <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold shrink-0">
+                  NP
+                </div>
+                <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
+                  <span className="text-[13px] font-semibold text-on-surface truncate">
+                    Nimali Perera
+                  </span>
+                  <span className="text-[11.5px] text-on-surface-variant truncate">
+                    Colombo • Citizen
+                  </span>
+                </div>
+              </div>
+            </TooltipPrimitive.Trigger>
+            {isCollapsedIcons && (
+              <TooltipPrimitive.Portal>
+                <TooltipPrimitive.Content
+                  side="right"
+                  sideOffset={8}
+                  className="z-50 rounded-lg bg-primary text-on-primary px-2.5 py-1 text-xs font-semibold shadow-md"
+                >
+                  Nimali Perera • Colombo
+                </TooltipPrimitive.Content>
+              </TooltipPrimitive.Portal>
+            )}
+          </TooltipPrimitive.Root>
+        </SidebarFooter>
+
+        <SidebarRail />
+      </Sidebar>
+
+      {/* Main Content Inset */}
+      <SidebarInset>
         <LankaCivicPlugin
           ref={pluginRef}
-          language="auto"
-          sidebarOpenDesktop={sidebarOpenDesktop}
-          onExpandDesktopSidebar={() => setSidebarOpenDesktop(true)}
-          onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+          language="en"
+          sidebarOpenDesktop={open}
+          onExpandDesktopSidebar={() => setOpen(true)}
+          onOpenMobileDrawer={() => setOpenMobile(true)}
+          onLanguageChange={setActiveLanguage}
           onSessionActivity={(sid) => {
             setActiveSessionId(sid);
             refreshSessions();
           }}
         />
-      </div>
-    </div>
+      </SidebarInset>
+    </>
+  );
+}
+
+export function StandalonePortal() {
+  return (
+    <SidebarProvider defaultOpen>
+      <PortalShell />
+    </SidebarProvider>
   );
 }

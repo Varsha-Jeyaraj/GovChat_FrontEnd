@@ -46,7 +46,7 @@ export function DocumentViewer({
 
   const handleDownload = () => {
     const content = [
-      `LankaSavi Official Source Summary`,
+      `LankaCivic Official Source Summary`,
       `=================================`,
       `Title: ${source.title[docLang]}`,
       `Institution: ${source.institution[docLang]}`,
