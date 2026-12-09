@@ -15,6 +15,7 @@ import {
   DocumentAnalyzeResponse,
   EmotionType,
   LanguageCode,
+  VoiceTurnResponse,
 } from "@/types/api";
 import { CivicApiClient, civicClient } from "@/api/client";
 import {
@@ -32,6 +33,8 @@ import { EvalLabTab } from "./EvalLabTab";
 export interface LankaCivicPluginHandle {
   sendMessage: (text: string) => void;
   resetChat: () => void;
+  loadSession: (sessionId: string) => Promise<void>;
+  getActiveSessionId: () => string;
 }
 
 export interface LankaCivicPluginProps {
@@ -46,6 +49,7 @@ export interface LankaCivicPluginProps {
   onExpandDesktopSidebar?: () => void;
   onOpenAdmin?: () => void;
   onChecklistChange?: (state: ChecklistState) => void;
+  onSessionActivity?: (sessionId: string) => void;
 }
 
 export const LankaCivicPlugin = forwardRef<
@@ -62,6 +66,7 @@ export const LankaCivicPlugin = forwardRef<
     onExpandDesktopSidebar,
     onOpenAdmin,
     onChecklistChange,
+    onSessionActivity,
   },
   ref
 ) {
@@ -99,9 +104,12 @@ export const LankaCivicPlugin = forwardRef<
   useEffect(() => {
     let active = true;
     client
-      .createSession(initialLanguage)
+      .createSession({ title: "New Conversation" })
       .then((res) => {
-        if (active) setSessionId(res.session_id);
+        if (active) {
+          setSessionId(res.session_id);
+          onSessionActivity?.(res.session_id);
+        }
       })
       .catch(() => {});
 
@@ -115,7 +123,8 @@ export const LankaCivicPlugin = forwardRef<
       active = false;
       unsub();
     };
-  }, [client, initialLanguage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client]);
 
   const applyChecklistUpdate = (
     nextState: ChecklistState | undefined,
@@ -166,6 +175,29 @@ export const LankaCivicPlugin = forwardRef<
           response: res,
         },
       ]);
+      onSessionActivity?.(sessionId);
+    } catch (err) {
+      const errMsg =
+        err instanceof Error ? err.message : "Could not reach backend API";
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-err-${crypto.randomUUID()}`,
+          role: "assistant",
+          response: {
+            session_id: sessionId,
+            answer_markdown: `### Connection Issue\n\nUnable to fetch a response right now (\`${errMsg}\`). Please check your connection or try again in a moment.`,
+            detected_language: language === "auto" ? "en" : language,
+            detected_emotion: "calm_administrative",
+            citations: [],
+            checklist_state: checklist,
+            newly_struck_items: [],
+            quick_replies: [trimmed],
+            confidence: "insufficient_evidence",
+            pii_blocked: false,
+          },
+        },
+      ]);
     } finally {
       setIsGenerating(false);
     }
@@ -180,9 +212,51 @@ export const LankaCivicPlugin = forwardRef<
     setActiveCitation(null);
     setActiveTab("chat");
     client
-      .createSession(language)
-      .then((res) => setSessionId(res.session_id))
+      .createSession({ title: "New Conversation" })
+      .then((res) => {
+        setSessionId(res.session_id);
+        onSessionActivity?.(res.session_id);
+      })
       .catch(() => {});
+  };
+
+  const handleLoadSession = async (targetSessionId: string) => {
+    const detail = await client.getSessionDetail(targetSessionId);
+    setActiveTab("chat");
+    setSessionId(detail.session_id);
+    setActiveCitation(null);
+    setLastAnalyzedDoc(null);
+    setNewlyStruckItems([]);
+    setChecklist(detail.checklist_state);
+
+    const lastEmotion = [...detail.messages]
+      .reverse()
+      .find((m) => m.emotion)?.emotion;
+    setDetectedEmotion(lastEmotion);
+
+    const mapped: PluginMessageItem[] = detail.messages.map((m) => {
+      if (m.role === "user") {
+        return { id: m.id, role: "user", userText: m.content };
+      }
+      return {
+        id: m.id,
+        role: "assistant",
+        response: {
+          session_id: detail.session_id,
+          answer_markdown: m.content,
+          detected_language: m.language,
+          detected_emotion: m.emotion || "calm_administrative",
+          citations: m.citations || [],
+          checklist_state: detail.checklist_state,
+          newly_struck_items: [],
+          quick_replies: [],
+          confidence: "high",
+          pii_blocked: false,
+        },
+      };
+    });
+    setMessages(mapped);
+    onSessionActivity?.(detail.session_id);
   };
 
   useImperativeHandle(ref, () => ({
@@ -192,6 +266,10 @@ export const LankaCivicPlugin = forwardRef<
     resetChat: () => {
       handleNewChat();
     },
+    loadSession: async (targetSessionId: string) => {
+      await handleLoadSession(targetSessionId);
+    },
+    getActiveSessionId: () => sessionId,
   }));
 
   const handleUploadFile = async (file: File) => {
@@ -205,23 +283,48 @@ export const LankaCivicPlugin = forwardRef<
       },
     ]);
 
-    const analysis = await client.analyzeDocument(sessionId, file);
-    setLastAnalyzedDoc(analysis);
-    applyChecklistUpdate(analysis.checklist_state, analysis.newly_struck_items);
+    try {
+      const analysis = await client.analyzeDocument(sessionId, file);
+      setLastAnalyzedDoc(analysis);
+      applyChecklistUpdate(analysis.checklist_state, analysis.newly_struck_items);
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `a-doc-${crypto.randomUUID()}`,
-        role: "assistant",
-        docAnalysis: analysis,
-      },
-    ]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-doc-${crypto.randomUUID()}`,
+          role: "assistant",
+          docAnalysis: analysis,
+        },
+      ]);
+      onSessionActivity?.(sessionId);
+    } catch (err) {
+      const errMsg =
+        err instanceof Error ? err.message : "Document upload failed";
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-doc-err-${crypto.randomUUID()}`,
+          role: "assistant",
+          response: {
+            session_id: sessionId,
+            answer_markdown: `### Document Upload Failed\n\nCould not process \`${file.name}\` (\`${errMsg}\`). Please try again.`,
+            detected_language: language === "auto" ? "en" : language,
+            detected_emotion: "calm_administrative",
+            citations: [],
+            checklist_state: checklist,
+            newly_struck_items: [],
+            quick_replies: [],
+            confidence: "insufficient_evidence",
+            pii_blocked: false,
+          },
+        },
+      ]);
+    }
   };
 
   const handleVoiceTurnComplete = (
     transcript: string,
-    result: Awaited<ReturnType<typeof client.sendVoiceTurn>>
+    result: VoiceTurnResponse
   ) => {
     setActiveTab("chat");
     setDetectedEmotion(result.chat_response.detected_emotion);
@@ -232,19 +335,33 @@ export const LankaCivicPlugin = forwardRef<
 
     setMessages((prev) => [
       ...prev,
-      { id: `u-v-${crypto.randomUUID()}`, role: "user", userText: transcript },
+      {
+        id: `u-v-${crypto.randomUUID()}`,
+        role: "user",
+        userText: transcript,
+      },
       {
         id: `a-v-${crypto.randomUUID()}`,
         role: "assistant",
         response: result.chat_response,
       },
     ]);
+    onSessionActivity?.(sessionId);
   };
 
   const handleToggleChecklistStep = async (stepId: string) => {
-    const nextState = await client.toggleChecklistStep(sessionId, stepId);
-    const toggledStep = nextState.steps.find((s) => s.step_id === stepId);
-    applyChecklistUpdate(nextState, toggledStep?.completed ? [stepId] : []);
+    const currentStep = checklist?.steps.find((s) => s.step_id === stepId);
+    const nextCompleted = !(currentStep?.completed ?? false);
+    try {
+      const nextState = await client.toggleChecklistStep(
+        sessionId,
+        stepId,
+        nextCompleted
+      );
+      applyChecklistUpdate(nextState, nextCompleted ? [stepId] : []);
+    } catch {
+      // Keep UI stable if toggle request fails
+    }
   };
 
   return (
@@ -273,7 +390,6 @@ export const LankaCivicPlugin = forwardRef<
         <EvalLabTab />
       ) : (
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {/* Mobile Sticky Checklist Progress Pill (< 768px) */}
           {checklist && (
             <MobileChecklistPill
               checklist={checklist}
@@ -283,7 +399,6 @@ export const LankaCivicPlugin = forwardRef<
             />
           )}
 
-          {/* Desktop 60% Chat / 40% Citizen Action Card Split */}
           <div className="flex-1 flex min-h-0 overflow-hidden">
             <div
               className={cn(
@@ -322,7 +437,6 @@ export const LankaCivicPlugin = forwardRef<
         </div>
       )}
 
-      {/* Official Citation Drawer */}
       <AnimatePresence>
         {activeCitation && (
           <CitationDrawer

@@ -11,7 +11,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { LanguageCode } from "@/types/api";
+import { LanguageCode, VoiceTurnResponse } from "@/types/api";
 import { civicClient } from "@/api/client";
 import { cn } from "@/lib/utils";
 
@@ -19,10 +19,8 @@ interface VoiceRecorderProps {
   sessionId: string;
   language: LanguageCode;
   disabled?: boolean;
-  onVoiceTurnComplete: (
-    transcript: string,
-    result: Awaited<ReturnType<typeof civicClient.sendVoiceTurn>>
-  ) => void;
+  onVoiceTurnComplete: (transcript: string, result: VoiceTurnResponse) => void;
+  onSendEditedTranscript: (transcript: string) => void;
 }
 
 type VoiceStage = "idle" | "recording" | "transcribing" | "confirm_transcript";
@@ -32,12 +30,15 @@ export function VoiceRecorder({
   language,
   disabled = false,
   onVoiceTurnComplete,
+  onSendEditedTranscript,
 }: VoiceRecorderProps) {
   const [stage, setStage] = useState<VoiceStage>("idle");
   const [seconds, setSeconds] = useState(0);
   const [micError, setMicError] = useState<string | null>(null);
   const [editableTranscript, setEditableTranscript] = useState("");
-  const [pendingBlob, setPendingBlob] = useState<Blob | null>(null);
+  const [originalTranscript, setOriginalTranscript] = useState("");
+  const [pendingVoiceResult, setPendingVoiceResult] =
+    useState<VoiceTurnResponse | null>(null);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -61,18 +62,21 @@ export function VoiceRecorder({
 
   const startRecording = async () => {
     setMicError(null);
+    setPendingVoiceResult(null);
+
     if (
       typeof navigator === "undefined" ||
       !navigator.mediaDevices?.getUserMedia
     ) {
+      const sample =
+        language === "si"
+          ? "තාත්තා නිවසේදී නැති වුණා, ග්‍රාම නිලධාරී ළඟට යන්න ඕනෑද?"
+          : "thaththa nathi una, grama sevaka lagata yanna onada?";
       setMicError(
         "Microphone unavailable in this browser. Using editable voice transcript preview."
       );
-      setEditableTranscript(
-        language === "si"
-          ? "තාත්තා නිවසේදී නැති වුණා, ග්‍රාම නිලධාරී ළඟට යන්න ඕනෑද?"
-          : "thaththa nathi una, grama sevaka lagata yanna onada?"
-      );
+      setOriginalTranscript("");
+      setEditableTranscript(sample);
       setStage("confirm_transcript");
       return;
     }
@@ -88,7 +92,6 @@ export function VoiceRecorder({
       recorder.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        setPendingBlob(blob);
         setStage("transcribing");
         try {
           const turn = await civicClient.sendVoiceTurn(
@@ -96,6 +99,8 @@ export function VoiceRecorder({
             blob,
             language
           );
+          setPendingVoiceResult(turn);
+          setOriginalTranscript(turn.transcript);
           setEditableTranscript(turn.transcript);
           setStage("confirm_transcript");
         } catch {
@@ -115,6 +120,7 @@ export function VoiceRecorder({
       setMicError(
         "Microphone permission denied — you can edit this voice sample or type directly."
       );
+      setOriginalTranscript("");
       setEditableTranscript("thaththa nathi una, grama sevaka lagata yanna onada?");
       setStage("confirm_transcript");
     }
@@ -132,23 +138,20 @@ export function VoiceRecorder({
     }
   };
 
-  const confirmAndSend = async () => {
+  const confirmAndSend = () => {
     const text = editableTranscript.trim();
     if (!text) return;
-    setStage("transcribing");
-    try {
-      const res = await civicClient.sendVoiceTurn(
-        sessionId,
-        pendingBlob,
-        language,
-        text
-      );
-      onVoiceTurnComplete(text, res);
-    } finally {
-      setStage("idle");
-      setPendingBlob(null);
-      setEditableTranscript("");
+
+    if (pendingVoiceResult && text === originalTranscript.trim()) {
+      onVoiceTurnComplete(text, pendingVoiceResult);
+    } else {
+      onSendEditedTranscript(text);
     }
+
+    setStage("idle");
+    setPendingVoiceResult(null);
+    setOriginalTranscript("");
+    setEditableTranscript("");
   };
 
   const playTranscriptAudio = () => {
@@ -179,12 +182,15 @@ export function VoiceRecorder({
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold text-primary flex items-center gap-1.5">
               <Volume2 className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
-              <span>Edit transcript before sending (Sinhala / Tamil / SinGlish):</span>
+              <span>
+                Edit transcript before sending (Sinhala / Tamil / SinGlish):
+              </span>
             </span>
             <button
               type="button"
               onClick={() => {
                 setStage("idle");
+                setPendingVoiceResult(null);
                 setEditableTranscript("");
               }}
               aria-label="Discard transcript"
@@ -194,9 +200,7 @@ export function VoiceRecorder({
             </button>
           </div>
 
-          {micError && (
-            <p className="text-[11px] text-warning">{micError}</p>
-          )}
+          {micError && <p className="text-[11px] text-warning">{micError}</p>}
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input

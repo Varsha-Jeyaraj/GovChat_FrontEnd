@@ -10,39 +10,84 @@ export interface Citation {
   id: string;
   title: string;
   department: string;
-  source_url: string; // Validated against backend canonical allowlist
+  source_url: string;
   page_number?: number;
   quoted_span: string;
-  effective_from: string; // ISO date e.g. "2024-01-01"
+  effective_from: string;
   status: "active" | "superseded";
 }
 
 export interface ChecklistStep {
   step_id: string;
-  title: string; // Localized or bilingual label
+  title: string;
   description: string;
-  deadline_badge?: string; // e.g., "Within 7 days", "Free < 3 months"
+  deadline_badge?: string;
   required_docs: string[];
   completed: boolean;
   completed_via?: "chat" | "voice" | "document" | "manual";
-  evidence_note?: string; // e.g., "Verified via uploaded Form B33"
+  evidence_note?: string;
 }
 
 export interface ChecklistState {
-  workflow_id: string; // e.g., "death_process"
-  workflow_title: string; // e.g., "Sri Lanka Death Registration"
-  pathway_id?: string; // e.g., "home_natural" | "hospital" | "sudden_inquest"
+  workflow_id: string;
+  workflow_title: string;
+  pathway_id?: string;
   pathway_label?: string;
   steps: ChecklistStep[];
   completed_count: number;
   total_count: number;
 }
 
+export interface NormalizedQueries {
+  canonical_terms: string[];
+  en: string;
+  si: string;
+  ta: string;
+}
+
+export interface SessionCreateRequest {
+  user_id?: string;
+  title?: string;
+}
+
+export interface SessionCreateResponse {
+  session_id: string;
+  title: string;
+  greeting_markdown: string;
+  quick_replies: string[];
+}
+
+export interface ChatHistoryMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  language: "en" | "si" | "ta";
+  emotion?: EmotionType;
+  citations: Citation[];
+  created_at: string;
+}
+
+export interface ChatSessionSummary {
+  session_id: string;
+  title: string;
+  updated_at: string;
+  message_count: number;
+  pathway_label?: string;
+}
+
+export interface ChatSessionDetailResponse {
+  session_id: string;
+  title: string;
+  messages: ChatHistoryMessage[];
+  checklist_state?: ChecklistState;
+}
+
 export interface ChatRequest {
   session_id: string;
   message: string;
   language: LanguageCode;
-  as_of_date?: string; // Optional YYYY-MM-DD for historical queries
+  as_of_date?: string;
+  tts?: boolean;
 }
 
 export interface ChatResponse {
@@ -50,37 +95,35 @@ export interface ChatResponse {
   answer_markdown: string;
   detected_language: "en" | "si" | "ta";
   detected_emotion: EmotionType;
-  normalized_queries?: {
-    canonical_terms: string[]; // Shows Sub-Agent 1 pronunciation fixes e.g. "Grama Niladhari"
-    en: string;
-    si: string;
-    ta: string;
-  };
+  normalized_queries?: NormalizedQueries;
   citations: Citation[];
   checklist_state?: ChecklistState;
-  newly_struck_items: string[]; // step_ids just completed on this turn (trigger animation!)
-  quick_replies: string[]; // e.g., ["At Home (Natural)", "At Hospital", "Sudden / Accident"]
+  newly_struck_items: string[];
+  quick_replies: string[];
   confidence: "high" | "medium" | "insufficient_evidence";
-  pii_blocked: boolean; // True if NIC/phone was caught pre-generation
-  audio_base64?: string; // Optional synthesized audio reply
+  pii_blocked: boolean;
+  audio_base64?: string;
 }
 
-export interface SessionCreateResponse {
-  session_id: string;
-  greeting_markdown: string;
-  quick_replies: string[];
-  checklist_state?: ChecklistState;
+export interface ChecklistToggleRequest {
+  step_id: string;
+  completed: boolean;
 }
 
 export interface VoiceTurnResponse {
   transcript: string;
+  voice_style_hint?: {
+    rate?: number;
+    tone?: string;
+    [key: string]: unknown;
+  };
   chat_response: ChatResponse;
 }
 
 export interface DocumentAnalyzeResponse {
   session_id: string;
   filename: string;
-  detected_doc_type: string; // e.g., "FORM_B33" | "GN_REPORT" | "CR2" | "FORM_B18" | "NIC" | "UNKNOWN"
+  detected_doc_type: string;
   extracted_summary: string;
   missing_fields: string[];
   checklist_state?: ChecklistState;
@@ -100,11 +143,22 @@ export interface AdminLoginResponse {
   expires_in: number;
 }
 
+export interface AddUrlSourceRequest {
+  url: string;
+  title: string;
+  department?: string;
+  domain: string;
+  language: "en" | "si" | "ta";
+  doc_type: "html" | "pdf";
+  effective_from?: string;
+}
+
 export interface KnowledgeSource {
   id: string;
   url?: string;
   filename?: string;
-  domain: string; // e.g., "death_process", "passport", "general"
+  title: string;
+  domain: string;
   language: "en" | "si" | "ta";
   doc_type: "html" | "pdf" | "docx";
   status: "active" | "superseded" | "syncing" | "error";
@@ -114,7 +168,7 @@ export interface KnowledgeSource {
 }
 
 export interface SyncStatusResponse {
-  schedule: string; // "Mon-Fri 02:00 Asia/Colombo (Weekends Skipped)"
+  schedule: string;
   weekends_skipped: boolean;
   last_run_at?: string;
   next_run_at: string;
@@ -127,7 +181,7 @@ export interface FactChangelogEntry {
   id: string;
   source_id: string;
   domain: string;
-  summary: string; // e.g., "Delayed registration fee updated from Rs. 150 to Rs. 500"
+  summary: string;
   detected_at: string;
   old_version_status: "superseded";
 }

@@ -69,8 +69,8 @@ export function AdminPortal() {
     getAdminTokenSnapshot,
     getAdminTokenServerSnapshot
   );
-  const [email, setEmail] = useState("admin@lankasavi.gov.lk");
-  const [password, setPassword] = useState("demo1234");
+  const [email, setEmail] = useState("admin@lankacivic.lk");
+  const [password, setPassword] = useState("admin123");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -80,18 +80,29 @@ export function AdminPortal() {
   const [changelog, setChangelog] = useState<FactChangelogEntry[]>([]);
 
   // Ingest URL state
-  const [urlInput, setUrlInput] = useState("https://www.immigration.gov.lk/passport-renewal");
+  const [urlInput, setUrlInput] = useState(
+    "https://www.immigration.gov.lk/passport-renewal"
+  );
+  const [urlTitle, setUrlTitle] = useState("Passport Renewal & One-Day Service");
+  const [urlDepartment, setUrlDepartment] = useState(
+    "Department of Immigration and Emigration"
+  );
   const [domainChoice, setDomainChoice] = useState("passport");
   const [customDomain, setCustomDomain] = useState("");
   const [urlLang, setUrlLang] = useState<"en" | "si" | "ta">("en");
-  const [urlDocType, setUrlDocType] = useState<"html" | "pdf" | "docx">("html");
+  const [urlDocType, setUrlDocType] = useState<"html" | "pdf">("html");
+  const [urlEffectiveFrom, setUrlEffectiveFrom] = useState("2026-12-09");
   const [isCrawling, setIsCrawling] = useState(false);
 
   // Upload Doc state
   const [docFile, setDocFile] = useState<File | null>(null);
+  const [docTitle, setDocTitle] = useState("");
+  const [docDepartment, setDocDepartment] = useState(
+    "Government of Sri Lanka"
+  );
   const [docDomain, setDocDomain] = useState("death_process");
   const [docLang, setDocLang] = useState<"en" | "si" | "ta">("en");
-  const [effectiveFrom, setEffectiveFrom] = useState("2026-12-05");
+  const [effectiveFrom, setEffectiveFrom] = useState("2026-12-09");
   const [isUploading, setIsUploading] = useState(false);
 
   const [toast, setToast] = useState<string | null>(null);
@@ -151,20 +162,26 @@ export function AdminPortal() {
 
   const handleAddUrl = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!urlInput.trim()) return;
+    if (!urlInput.trim() || !urlTitle.trim()) return;
     setIsCrawling(true);
     const resolvedDomain =
       domainChoice === "custom" ? customDomain.trim() || "general" : domainChoice;
     try {
       const created = await civicClient.addAdminUrl({
         url: urlInput.trim(),
+        title: urlTitle.trim(),
+        department: urlDepartment.trim() || "Government of Sri Lanka",
         domain: resolvedDomain,
         language: urlLang,
         doc_type: urlDocType,
+        effective_from: urlEffectiveFrom || undefined,
       });
       setSources((prev) => [created, ...prev]);
-      showToast(`Indexed ${created.url} under domain "${created.domain}"`);
+      showToast(`Indexed "${created.title}" under domain "${created.domain}"`);
       setUrlInput("");
+      setUrlTitle("");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to add URL");
     } finally {
       setIsCrawling(false);
     }
@@ -173,17 +190,24 @@ export function AdminPortal() {
   const handleUploadDoc = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!docFile) return;
+    const resolvedTitle =
+      docTitle.trim() || docFile.name.replace(/\.[^/.]+$/, "");
     setIsUploading(true);
     try {
       const created = await civicClient.uploadAdminDoc({
         file: docFile,
+        title: resolvedTitle,
+        department: docDepartment.trim() || "Government of Sri Lanka",
         domain: docDomain,
         language: docLang,
-        effective_from: effectiveFrom,
+        effective_from: effectiveFrom || undefined,
       });
       setSources((prev) => [created, ...prev]);
-      showToast(`Uploaded & indexed ${created.filename}`);
+      showToast(`Uploaded & indexed "${created.title}"`);
       setDocFile(null);
+      setDocTitle("");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to upload document");
     } finally {
       setIsUploading(false);
     }
@@ -198,9 +222,10 @@ export function AdminPortal() {
   const handleTriggerSync = async () => {
     setIsSyncing(true);
     try {
-      const res = await civicClient.triggerSync();
-      setSyncStatus(res.sync_status);
-      setChangelog(res.changelog);
+      const nextStatus = await civicClient.triggerSync();
+      const nextLog = await civicClient.getChangelog();
+      setSyncStatus(nextStatus);
+      setChangelog(nextLog);
       showToast("Weekday Fact-Diff sync completed.");
     } finally {
       setIsSyncing(false);
@@ -209,7 +234,7 @@ export function AdminPortal() {
 
   const filteredSources = useMemo(() => {
     return sources.filter((s) => {
-      const target = (s.url || s.filename || "").toLowerCase();
+      const target = `${s.title} ${s.url || ""} ${s.filename || ""}`.toLowerCase();
       const matchesSearch =
         !searchTerm.trim() ||
         target.includes(searchTerm.toLowerCase()) ||
@@ -236,7 +261,7 @@ export function AdminPortal() {
                   LankaSavi Admin Portal
                 </h1>
                 <p className="text-xs text-on-surface-variant">
-                  Protected Knowledge & Sync Manager
+                  Protected Knowledge &amp; Sync Manager
                 </p>
               </div>
             </div>
@@ -294,7 +319,7 @@ export function AdminPortal() {
               <span>Back to Citizen Assistant</span>
             </Link>
             <span className="font-mono text-on-surface-variant">
-              Mock Mode Ready
+              admin@lankacivic.lk
             </span>
           </div>
         </div>
@@ -305,31 +330,32 @@ export function AdminPortal() {
   return (
     <div className="min-h-screen bg-background text-on-background flex flex-col">
       {/* Top Admin Header */}
-      <header className="sticky top-0 z-20 bg-surface border-b border-outline-variant px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-20 bg-surface border-b border-outline-variant px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container"
+            aria-label="Back to Citizen Chat"
+            className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Citizen Chat</span>
+            <ArrowLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Citizen Chat</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center border border-accent/60">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center border border-accent/60 shrink-0">
               <Landmark className="w-4 h-4 text-accent" aria-hidden="true" />
             </span>
-            <div>
-              <h1 className="font-headline text-sm sm:text-base font-bold text-primary leading-tight">
-                LankaSavi Admin Portal
+            <div className="min-w-0">
+              <h1 className="font-headline text-sm sm:text-base font-bold text-primary leading-tight truncate">
+                LankaSavi Admin
               </h1>
-              <p className="text-[11px] text-on-surface-variant">
-                Government Source Ingestion & Mon–Fri Fact Sync
+              <p className="text-[11px] text-on-surface-variant hidden sm:block truncate">
+                Government Source Ingestion &amp; Mon–Fri Fact Sync
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Badge variant="success" className="hidden md:inline-flex">
             <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Auto-Sync: Mon–Fri 02:00 LKT (Weekends Skipped)</span>
@@ -341,7 +367,7 @@ export function AdminPortal() {
             onClick={handleLogout}
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Logout</span>
+            <span className="hidden sm:inline">Logout</span>
           </Button>
         </div>
       </header>
@@ -395,7 +421,7 @@ export function AdminPortal() {
             )}
           >
             <History className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Weekday Sync & Fact Changelog</span>
+            <span>Weekday Sync &amp; Fact Changelog</span>
           </button>
         </div>
 
@@ -405,7 +431,7 @@ export function AdminPortal() {
             {/* Add .gov.lk URL */}
             <form
               onSubmit={handleAddUrl}
-              className="bg-surface border border-outline-variant rounded-2xl p-5 flex flex-col gap-4 shadow-xs"
+              className="bg-surface border border-outline-variant rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
             >
               <div className="flex items-center gap-2">
                 <Globe className="w-5 h-5 text-secondary" aria-hidden="true" />
@@ -414,13 +440,13 @@ export function AdminPortal() {
                     Add Government URL
                   </h2>
                   <p className="text-xs text-on-surface-variant">
-                    Tip: Try adding a URL with &ldquo;passport&rdquo; and query
-                    &ldquo;passport&rdquo; in Citizen Chat!
+                    Expand backend RAG into new domains (e.g., Passport, NIC,
+                    Education).
                   </p>
                 </div>
               </div>
 
-              <label className="flex flex-col gap-1.5 text-xs">
+              <label className="flex flex-col gap-1 text-xs">
                 <span className="font-semibold text-on-surface">
                   Official URL (.gov.lk / .ac.lk)
                 </span>
@@ -434,7 +460,32 @@ export function AdminPortal() {
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1.5 text-xs">
+                <label className="flex flex-col gap-1 text-xs">
+                  <span className="font-semibold text-on-surface">
+                    Source Title *
+                  </span>
+                  <Input
+                    required
+                    value={urlTitle}
+                    onChange={(e) => setUrlTitle(e.target.value)}
+                    placeholder="e.g., Passport Renewal Guide"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs">
+                  <span className="font-semibold text-on-surface">
+                    Department / Ministry
+                  </span>
+                  <Input
+                    value={urlDepartment}
+                    onChange={(e) => setUrlDepartment(e.target.value)}
+                    placeholder="Government of Sri Lanka"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1 text-xs">
                   <span className="font-semibold text-on-surface">Domain</span>
                   <select
                     value={domainChoice}
@@ -451,7 +502,7 @@ export function AdminPortal() {
                 </label>
 
                 {domainChoice === "custom" ? (
-                  <label className="flex flex-col gap-1.5 text-xs">
+                  <label className="flex flex-col gap-1 text-xs">
                     <span className="font-semibold text-on-surface">
                       Custom Domain Slug
                     </span>
@@ -462,9 +513,9 @@ export function AdminPortal() {
                     />
                   </label>
                 ) : (
-                  <label className="flex flex-col gap-1.5 text-xs">
+                  <label className="flex flex-col gap-1 text-xs">
                     <span className="font-semibold text-on-surface">
-                      Language & Type
+                      Language &amp; Type
                     </span>
                     <div className="flex gap-2">
                       <select
@@ -481,20 +532,28 @@ export function AdminPortal() {
                       <select
                         value={urlDocType}
                         onChange={(e) =>
-                          setUrlDocType(
-                            e.target.value as "html" | "pdf" | "docx"
-                          )
+                          setUrlDocType(e.target.value as "html" | "pdf")
                         }
                         className="h-9 flex-1 rounded-lg border border-outline-variant bg-surface-container-low px-2 text-xs text-on-surface"
                       >
                         <option value="html">HTML</option>
                         <option value="pdf">PDF</option>
-                        <option value="docx">DOCX</option>
                       </select>
                     </div>
                   </label>
                 )}
               </div>
+
+              <label className="flex flex-col gap-1 text-xs">
+                <span className="font-semibold text-on-surface">
+                  Effective From Date
+                </span>
+                <Input
+                  type="date"
+                  value={urlEffectiveFrom}
+                  onChange={(e) => setUrlEffectiveFrom(e.target.value)}
+                />
+              </label>
 
               <Button type="submit" disabled={isCrawling} className="mt-auto">
                 {isCrawling ? (
@@ -511,7 +570,7 @@ export function AdminPortal() {
             {/* Upload Gazette PDF / DOCX */}
             <form
               onSubmit={handleUploadDoc}
-              className="bg-surface border border-outline-variant rounded-2xl p-5 flex flex-col gap-4 shadow-xs"
+              className="bg-surface border border-outline-variant rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
             >
               <div className="flex items-center gap-2">
                 <FileUp className="w-5 h-5 text-accent" aria-hidden="true" />
@@ -520,21 +579,27 @@ export function AdminPortal() {
                     Upload Gazette PDF / Circular
                   </h2>
                   <p className="text-xs text-on-surface-variant">
-                    Upload official PDF/DOCX documents with effective date
-                    tagging.
+                    Upload official PDF/DOCX documents with title &amp;
+                    effective date tagging.
                   </p>
                 </div>
               </div>
 
-              <label className="border-2 border-dashed border-outline-variant hover:border-secondary rounded-xl p-5 text-center cursor-pointer bg-surface-container-low transition-colors">
+              <label className="border-2 border-dashed border-outline-variant hover:border-secondary rounded-xl p-4 text-center cursor-pointer bg-surface-container-low transition-colors">
                 <input
                   type="file"
-                  accept=".pdf,.docx"
+                  accept=".pdf,.docx,.md,.txt"
                   className="hidden"
-                  onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] || null;
+                    setDocFile(f);
+                    if (f && !docTitle) {
+                      setDocTitle(f.name.replace(/\.[^/.]+$/, ""));
+                    }
+                  }}
                 />
                 <FileUp
-                  className="w-6 h-6 text-secondary mx-auto mb-1.5"
+                  className="w-6 h-6 text-secondary mx-auto mb-1"
                   aria-hidden="true"
                 />
                 <p className="text-xs font-semibold text-on-surface">
@@ -543,9 +608,34 @@ export function AdminPortal() {
                     : "Click to select official Gazette PDF or DOCX"}
                 </p>
                 <p className="text-[11px] text-on-surface-variant mt-0.5">
-                  Automatically OCR-parsed &amp; chunked for Hybrid RAG
+                  Automatically parsed &amp; chunked for Hybrid RAG
                 </p>
               </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1 text-xs">
+                  <span className="font-semibold text-on-surface">
+                    Document Title *
+                  </span>
+                  <Input
+                    required
+                    value={docTitle}
+                    onChange={(e) => setDocTitle(e.target.value)}
+                    placeholder="e.g., RGD Form CR2 Circular"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs">
+                  <span className="font-semibold text-on-surface">
+                    Department
+                  </span>
+                  <Input
+                    value={docDepartment}
+                    onChange={(e) => setDocDepartment(e.target.value)}
+                    placeholder="Government of Sri Lanka"
+                  />
+                </label>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <label className="flex flex-col gap-1 text-xs">
@@ -619,7 +709,7 @@ export function AdminPortal() {
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Filter by URL, filename, or domain..."
+                  placeholder="Filter by title, URL, filename, or domain..."
                   className="pl-9"
                 />
               </div>
@@ -653,7 +743,7 @@ export function AdminPortal() {
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="bg-surface-container text-on-surface">
                   <tr>
-                    <th className="px-3.5 py-2.5 font-semibold">Source</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Title &amp; Source</th>
                     <th className="px-3.5 py-2.5 font-semibold">Domain</th>
                     <th className="px-3.5 py-2.5 font-semibold">Lang / Type</th>
                     <th className="px-3.5 py-2.5 font-semibold">Status</th>
@@ -667,11 +757,11 @@ export function AdminPortal() {
                   {filteredSources.map((src) => (
                     <tr key={src.id} className="hover:bg-surface-container-low">
                       <td className="px-3.5 py-3 max-w-xs">
-                        <p className="font-medium text-on-surface truncate">
-                          {src.url || src.filename}
+                        <p className="font-semibold text-on-surface truncate">
+                          {src.title}
                         </p>
-                        <p className="font-mono text-[11px] text-on-surface-variant">
-                          {src.last_crawled_at || "—"}
+                        <p className="font-mono text-[11px] text-on-surface-variant truncate">
+                          {src.url || src.filename}
                         </p>
                       </td>
                       <td className="px-3.5 py-3 font-mono text-primary">
@@ -696,7 +786,7 @@ export function AdminPortal() {
                         <button
                           type="button"
                           onClick={() => handleDeleteSource(src.id)}
-                          aria-label={`Delete ${src.url || src.filename}`}
+                          aria-label={`Delete ${src.title}`}
                           className="p-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/40 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -728,12 +818,12 @@ export function AdminPortal() {
                   Schedule:{" "}
                   <strong>
                     {syncStatus?.schedule ||
-                      "Mon–Fri 02:00 Asia/Colombo (Weekends Skipped)"}
+                      "Mon-Fri 02:00 Asia/Colombo (Weekends Skipped)"}
                   </strong>
                 </p>
                 {syncStatus && (
                   <p className="font-mono text-[11px] text-on-surface-variant">
-                    Last Run: {syncStatus.last_run_at} • Next Run:{" "}
+                    Last Run: {syncStatus.last_run_at || "Never"} • Next Run:{" "}
                     {syncStatus.next_run_at} • Checked:{" "}
                     {syncStatus.docs_checked} docs
                   </p>

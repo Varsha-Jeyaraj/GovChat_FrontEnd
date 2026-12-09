@@ -23,8 +23,8 @@ import {
   DocumentAnalyzeResponse,
   EmotionType,
   LanguageCode,
+  VoiceTurnResponse,
 } from "@/types/api";
-import { civicClient } from "@/api/client";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { VoiceRecorder } from "./VoiceRecorder";
@@ -47,29 +47,26 @@ interface ChatPaneProps {
   lastAnalyzedDoc?: DocumentAnalyzeResponse | null;
   onSendMessage: (text: string) => void;
   onUploadFile: (file: File) => Promise<void>;
-  onVoiceTurnComplete: (
-    transcript: string,
-    result: Awaited<ReturnType<typeof civicClient.sendVoiceTurn>>
-  ) => void;
+  onVoiceTurnComplete: (transcript: string, result: VoiceTurnResponse) => void;
   onSelectCitation: (citation: Citation) => void;
 }
 
 const STARTER_PROMPTS = [
   {
-    badge: "Phase 1 • SinGlish",
+    badge: "Home Death • SinGlish",
     text: "thaththa nathi una, grama sevaka lagata yanna onada?",
   },
   {
-    badge: "Government Services",
-    text: "What documents do I need to renew my NIC?",
+    badge: "Hospital Death • Form B33",
+    text: "How do I register a hospital death and get Form B33?",
   },
   {
-    badge: "Agriculture",
-    text: "What government support is available for farmers?",
+    badge: "Pensions • W&OP & Gratuity",
+    text: "How does a spouse claim W&OP pension and death gratuity?",
   },
   {
-    badge: "Education",
-    text: "When will university applications open?",
+    badge: "e-BMD • Copies & Late Filing",
+    text: "How do I get certified or translated death certificate copies?",
   },
 ];
 
@@ -479,6 +476,7 @@ export function ChatPane({
                 language={language}
                 disabled={isGenerating}
                 onVoiceTurnComplete={onVoiceTurnComplete}
+                onSendEditedTranscript={onSendMessage}
               />
             </div>
 

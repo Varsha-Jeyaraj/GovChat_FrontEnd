@@ -145,9 +145,9 @@ export function Sidebar({
   };
 
   return (
-    <div className="flex h-full flex-col justify-between bg-surface text-on-surface select-none">
-      {/* Top Section */}
-      <div className="flex flex-col gap-3.5 p-4 overflow-y-auto flex-1">
+    <div className="flex h-full flex-col bg-surface text-on-surface select-none overflow-hidden">
+      {/* Pinned Top Section: Brand & New Chat */}
+      <div className="shrink-0 flex flex-col gap-3.5 p-4 pb-3 border-b border-outline-variant/70 bg-surface">
         {/* Brand & Collapse/Close */}
         <div className="flex items-center justify-between gap-2">
           <button
@@ -207,7 +207,10 @@ export function Sidebar({
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>{t.newChat}</span>
         </button>
+      </div>
 
+      {/* Scrollable Middle Section */}
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-3.5 p-4 pt-3">
         {/* Search Conversations */}
         <label className="relative flex items-center w-full">
           <span className="sr-only">{t.searchPlaceholder}</span>
