@@ -6,6 +6,7 @@ import {
   useImperativeHandle,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ClipboardList, CheckCircle2, X } from "lucide-react";
@@ -30,6 +31,21 @@ import { HeaderBar } from "./HeaderBar";
 import { ChatPane, PluginMessageItem } from "./ChatPane";
 import { ChecklistCard } from "./ChecklistCard";
 import { CitationDrawer } from "./CitationDrawer";
+
+function subscribePopState(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function getClientUrlSession(): string | null {
+  if (typeof window === "undefined") return null;
+  return new URLSearchParams(window.location.search).get("session");
+}
+
+function getServerUrlSession(): string | null {
+  return null;
+}
 
 export interface LankaCivicPluginHandle {
   sendMessage: (text: string) => void;
@@ -98,10 +114,20 @@ export const LankaCivicPlugin = forwardRef<
     useState<DocumentAnalyzeResponse | null>(null);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [isLoadingSession, setIsLoadingSession] = useState<boolean>(() => {
-    if (embedded || typeof window === "undefined") return false;
-    return Boolean(new URLSearchParams(window.location.search).get("session"));
-  });
+  const initialUrlSession = useSyncExternalStore(
+    subscribePopState,
+    getClientUrlSession,
+    getServerUrlSession
+  );
+  const [resolvedInitialUrl, setResolvedInitialUrl] = useState(false);
+  const [isLoadingExplicitSession, setIsLoadingExplicitSession] =
+    useState(false);
+  const isLoadingSession =
+    isLoadingExplicitSession ||
+    (!embedded &&
+      Boolean(initialUrlSession) &&
+      !resolvedInitialUrl &&
+      messages.length === 0);
 
   const activeTheme = hostThemeOverride ?? theme;
   const language = userLanguageOverride ?? initialLanguage;
@@ -115,24 +141,30 @@ export const LankaCivicPlugin = forwardRef<
         : null;
 
     const initSession = async () => {
-      if (urlSession) {
-        try {
-          await handleLoadSession(urlSession);
-          return;
-        } catch {
-          if (typeof window !== "undefined") {
-            window.history.replaceState(null, "", window.location.pathname);
+      try {
+        if (urlSession) {
+          try {
+            await handleLoadSession(urlSession, false);
+            return;
+          } catch {
+            if (typeof window !== "undefined") {
+              window.history.replaceState(null, "", window.location.pathname);
+            }
           }
         }
-      }
-      try {
-        const res = await client.createSession({ title: "New Conversation" });
-        if (active) {
-          setSessionId(res.session_id);
-          onSessionActivity?.(res.session_id);
+        try {
+          const res = await client.createSession({ title: "New Conversation" });
+          if (active) {
+            setSessionId(res.session_id);
+            onSessionActivity?.(res.session_id);
+          }
+        } catch {
+          // Ignore initial offline session creation failure
         }
-      } catch {
-        // Ignore initial offline session creation failure
+      } finally {
+        if (active) {
+          setResolvedInitialUrl(true);
+        }
       }
     };
 
@@ -312,8 +344,13 @@ export const LankaCivicPlugin = forwardRef<
       .catch(() => {});
   };
 
-  const handleLoadSession = async (targetSessionId: string) => {
-    setIsLoadingSession(true);
+  const handleLoadSession = async (
+    targetSessionId: string,
+    showLoader = true
+  ) => {
+    if (showLoader) {
+      setIsLoadingExplicitSession(true);
+    }
     try {
       const detail = await client.getSessionDetail(targetSessionId);
       setSessionId(detail.session_id);
@@ -359,7 +396,9 @@ export const LankaCivicPlugin = forwardRef<
       setMessages(mapped);
       onSessionActivity?.(detail.session_id);
     } finally {
-      setIsLoadingSession(false);
+      if (showLoader) {
+        setIsLoadingExplicitSession(false);
+      }
     }
   };
 
