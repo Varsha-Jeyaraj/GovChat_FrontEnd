@@ -8,7 +8,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const SIDEBAR_WIDTH = "17.5rem";
+const DEFAULT_SIDEBAR_WIDTH_PX = 320;
+const MIN_SIDEBAR_WIDTH_PX = 220;
+const MAX_SIDEBAR_WIDTH_PX = 460;
+const COLLAPSE_THRESHOLD_PX = 148;
 const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3.5rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
@@ -38,6 +41,10 @@ export type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  sidebarWidthPx: number;
+  setSidebarWidthPx: (widthPx: number) => void;
+  isResizing: boolean;
+  setIsResizing: (resizing: boolean) => void;
 };
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
@@ -76,6 +83,18 @@ export function SidebarProvider({
   const [openMobile, setOpenMobile] = React.useState(false);
   const [_open, _setOpen] = React.useState(defaultOpen);
   const open = openProp ?? _open;
+  const [sidebarWidthPx, setSidebarWidthPxState] = React.useState(
+    DEFAULT_SIDEBAR_WIDTH_PX
+  );
+  const [isResizing, setIsResizing] = React.useState(false);
+
+  const setSidebarWidthPx = React.useCallback((widthPx: number) => {
+    const clamped = Math.min(
+      MAX_SIDEBAR_WIDTH_PX,
+      Math.max(MIN_SIDEBAR_WIDTH_PX, Math.round(widthPx))
+    );
+    setSidebarWidthPxState(clamped);
+  }, []);
 
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
@@ -118,8 +137,22 @@ export function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      sidebarWidthPx,
+      setSidebarWidthPx,
+      isResizing,
+      setIsResizing,
     }),
-    [state, open, setOpen, isMobile, openMobile, toggleSidebar]
+    [
+      state,
+      open,
+      setOpen,
+      isMobile,
+      openMobile,
+      toggleSidebar,
+      sidebarWidthPx,
+      setSidebarWidthPx,
+      isResizing,
+    ]
   );
 
   return (
@@ -127,9 +160,10 @@ export function SidebarProvider({
       <TooltipPrimitive.Provider delayDuration={150}>
         <div
           data-slot="sidebar-wrapper"
+          data-resizing={isResizing ? "true" : undefined}
           style={
             {
-              "--sidebar-width": SIDEBAR_WIDTH,
+              "--sidebar-width": `${sidebarWidthPx}px`,
               "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
               "--sidebar-width-mobile": SIDEBAR_WIDTH_MOBILE,
               ...style,
@@ -137,6 +171,7 @@ export function SidebarProvider({
           }
           className={cn(
             "group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex h-[100dvh] w-full overflow-hidden",
+            isResizing && "select-none cursor-ew-resize",
             className
           )}
           {...props}
@@ -236,7 +271,7 @@ export function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-[resizing=true]/sidebar-wrapper:transition-none",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
@@ -248,7 +283,7 @@ export function Sidebar({
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
-          "fixed inset-y-0 z-20 hidden h-[100dvh] w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
+          "fixed inset-y-0 z-20 hidden h-[100dvh] w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear group-data-[resizing=true]/sidebar-wrapper:transition-none md:flex",
           "data-[side=left]:left-0 data-[side=right]:right-0",
           "data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]",
           "data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -302,24 +337,105 @@ export function SidebarTrigger({
   );
 }
 
-/** Interactive vertical edge rail for toggling desktop sidebar collapse. */
+/** Interactive edge rail supporting drag-to-resize, double-click width reset, and click-to-toggle. */
 export function SidebarRail({
   className,
+  onPointerDown,
+  onDoubleClick,
   ...props
 }: React.ComponentProps<"button">) {
-  const { toggleSidebar } = useSidebar();
+  const {
+    open,
+    setOpen,
+    toggleSidebar,
+    sidebarWidthPx,
+    setSidebarWidthPx,
+    setIsResizing,
+  } = useSidebar();
+  const railRef = React.useRef<HTMLButtonElement>(null);
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    onPointerDown?.(event);
+    if (event.button !== 0) return;
+
+    event.preventDefault();
+    const startX = event.clientX;
+    const isRightSide =
+      railRef.current
+        ?.closest('[data-slot="sidebar"]')
+        ?.getAttribute("data-side") === "right";
+    const startWidth = open ? sidebarWidthPx : 56;
+    let didDrag = false;
+    let latestOpen = open;
+
+    const prevCursor = document.body.style.cursor;
+    const prevUserSelect = document.body.style.userSelect;
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      const deltaX = moveEvent.clientX - startX;
+      if (!didDrag && Math.abs(deltaX) < 4) return;
+
+      if (!didDrag) {
+        didDrag = true;
+        setIsResizing(true);
+        document.body.style.cursor = "ew-resize";
+        document.body.style.userSelect = "none";
+      }
+
+      const rawWidth = isRightSide ? startWidth - deltaX : startWidth + deltaX;
+      if (rawWidth < COLLAPSE_THRESHOLD_PX) {
+        if (latestOpen) {
+          latestOpen = false;
+          setOpen(false);
+        }
+        return;
+      }
+
+      if (!latestOpen) {
+        latestOpen = true;
+        setOpen(true);
+      }
+      setSidebarWidthPx(rawWidth);
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+      setIsResizing(false);
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevUserSelect;
+    };
+
+    const handlePointerUp = () => {
+      cleanup();
+      if (!didDrag) {
+        toggleSidebar();
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+  };
 
   return (
     <button
+      ref={railRef}
       type="button"
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label="Resize or toggle sidebar"
       tabIndex={-1}
-      onClick={toggleSidebar}
-      title="Toggle Sidebar (⌘B)"
+      onPointerDown={handlePointerDown}
+      onDoubleClick={(event) => {
+        onDoubleClick?.(event);
+        setOpen(true);
+        setSidebarWidthPx(DEFAULT_SIDEBAR_WIDTH_PX);
+      }}
+      title="Drag to resize • Click to toggle • Double-click to reset"
       className={cn(
-        "hover:after:bg-secondary/40 absolute inset-y-0 z-20 hidden w-2 transition-all ease-linear group-data-[side=left]:right-0 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] sm:flex cursor-ew-resize",
+        "hover:after:bg-secondary/60 group-data-[resizing=true]/sidebar-wrapper:after:bg-secondary absolute inset-y-0 z-30 hidden w-3 transition-all ease-linear group-data-[side=left]:right-0 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:w-[2px] group-data-[side=left]:after:right-0 group-data-[side=right]:after:left-0 sm:flex cursor-ew-resize touch-none",
         className
       )}
       {...props}
@@ -649,7 +765,7 @@ export function SidebarMenuAction({
       className={cn(
         "text-on-surface-variant hover:text-error absolute top-1.5 right-1.5 flex aspect-square w-6 items-center justify-center rounded-full p-0 transition-opacity cursor-pointer group-data-[collapsible=icon]:hidden",
         showOnHover &&
-          "opacity-75 sm:opacity-0 sm:group-hover/menu-item:opacity-100 peer-data-[active=true]/menu-button:opacity-100",
+        "opacity-75 sm:opacity-0 sm:group-hover/menu-item:opacity-100 peer-data-[active=true]/menu-button:opacity-100",
         className
       )}
       {...props}

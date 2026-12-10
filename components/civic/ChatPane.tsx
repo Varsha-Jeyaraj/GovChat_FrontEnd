@@ -271,7 +271,10 @@ export function ChatPane({
   onSelectCitation,
 }: ChatPaneProps) {
   const [inputValue, setInputValue] = useState("");
-  const [textareaHeight, setTextareaHeight] = useState<number>(36);
+  const [textareaHeight, setTextareaHeight] = useState<number>(38);
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [isVoiceTranscriptPending, setIsVoiceTranscriptPending] =
+    useState(false);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const [loadingSpeechMsgId, setLoadingSpeechMsgId] = useState<string | null>(
     null
@@ -296,10 +299,10 @@ export function ChatPane({
       typeof window !== "undefined"
         ? Math.min(240, Math.round(window.innerHeight * 0.36))
         : 220;
-    const nextHeight = Math.max(36, Math.min(el.scrollHeight, maxCap));
+    const nextHeight = Math.max(38, Math.min(el.scrollHeight, maxCap));
     el.style.height = `${nextHeight}px`;
     setTextareaHeight(nextHeight);
-  }, [inputValue]);
+  }, [inputValue, isRecordingVoice]);
 
   useEffect(() => {
     return () => {
@@ -322,8 +325,23 @@ export function ChatPane({
     e?.preventDefault();
     const trimmed = inputValue.trim();
     if (!trimmed || isGenerating) return;
-    onSendMessage(trimmed);
+    if (isVoiceTranscriptPending) {
+      onSendVoiceTranscript(trimmed);
+    } else {
+      onSendMessage(trimmed);
+    }
     setInputValue("");
+    setIsVoiceTranscriptPending(false);
+  };
+
+  const handleVoiceTranscriptReady = (transcript: string) => {
+    setInputValue((prev) =>
+      prev.trim() ? `${prev.trimEnd()} ${transcript}` : transcript
+    );
+    setIsVoiceTranscriptPending(true);
+    window.requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+    });
   };
 
   /** Stop whatever is playing (server audio or browser speech) and cancel pending fetches. */
@@ -431,7 +449,8 @@ export function ChatPane({
       )}
 
       {/* Message Scroll Area */}
-      <div className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 flex flex-col gap-4">
+      <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-4">
+        <div className="min-h-full max-w-3xl w-full mx-auto flex flex-col gap-4">
         {isLoadingSession ? (
           <div
             aria-label="Loading conversation"
@@ -594,7 +613,7 @@ export function ChatPane({
                         )}
                       </span>
                       <span className="text-xs font-semibold text-primary">
-                        LankaCivic AI
+                        GovCompass LK AI
                       </span>
                       <Badge variant="outline" className="uppercase text-[10px]">
                         {res.detected_language}
@@ -766,64 +785,84 @@ export function ChatPane({
         {isGenerating && <ChatGptThinkingIndicator language={language} />}
 
         <div ref={endRef} />
+        </div>
       </div>
 
-      {/* Bottom Input Bar (Mobile Safe-Area + Smooth Auto-Grow) */}
-      <div className="shrink-0 border-t border-outline-variant bg-background px-2.5 sm:px-5 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5">
+      {/* Bottom ChatGPT-Style Floating Composer */}
+      <div className="shrink-0 bg-gradient-to-t from-background via-background to-background/80 px-2.5 sm:px-5 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5">
         <form
           onSubmit={handleSubmit}
-          className="bg-surface border border-outline-variant rounded-2xl p-2.5 sm:p-3 shadow-xs flex flex-col gap-2 focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary/15"
+          className="max-w-3xl w-full mx-auto bg-surface border border-outline-variant/90 rounded-[28px] px-3.5 py-2.5 shadow-[0_6px_24px_-8px_rgba(23,37,84,0.12)] focus-within:border-secondary/55 focus-within:shadow-[0_10px_28px_-8px_rgba(23,37,84,0.16)] transition-all"
         >
-          <textarea
-            ref={textareaRef}
-            rows={1}
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSubmit();
-              }
-            }}
-            style={{ height: `${textareaHeight}px` }}
-            lang={language === "auto" ? "en" : language}
-            placeholder={welcomeCopy.placeholder}
-            aria-label={welcomeCopy.placeholder}
-            className={cn(
-              "w-full resize-none border-0 bg-transparent px-1.5 py-1 text-[16px] sm:text-sm leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:outline-none transition-[height] duration-150 ease-out overflow-y-auto",
-              language === "si" && "font-si",
-              language === "ta" && "font-ta"
-            )}
-          />
+          {!isRecordingVoice && (
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={inputValue}
+              onChange={(e) => {
+                setInputValue(e.target.value);
+                if (!e.target.value.trim()) {
+                  setIsVoiceTranscriptPending(false);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSubmit();
+                }
+              }}
+              style={{ height: `${textareaHeight}px` }}
+              lang={language === "auto" ? "en" : language}
+              placeholder={welcomeCopy.placeholder}
+              aria-label={welcomeCopy.placeholder}
+              className={cn(
+                "w-full resize-none border-0 bg-transparent px-2 pt-1 pb-1.5 text-[16px] sm:text-[15px] leading-relaxed text-on-surface placeholder:text-on-surface-variant/80 focus:outline-none transition-[height] duration-150 ease-out overflow-y-auto",
+                language === "si" && "font-si",
+                language === "ta" && "font-ta"
+              )}
+            />
+          )}
 
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            {!isRecordingVoice && (
               <AttachmentDrop
                 disabled={isGenerating}
                 lastAnalyzedDoc={lastAnalyzedDoc}
                 onUploadFile={onUploadFile}
               />
+            )}
+
+            <div
+              className={cn(
+                "flex items-center gap-1.5",
+                isRecordingVoice ? "w-full" : "ml-auto"
+              )}
+            >
               <VoiceRecorder
                 language={language}
                 disabled={isGenerating}
                 onTranscribe={onTranscribeVoice}
-                onSendTranscript={onSendVoiceTranscript}
+                onTranscriptReady={handleVoiceTranscriptReady}
+                onRecordingStateChange={setIsRecordingVoice}
               />
-            </div>
 
-            <button
-              type="submit"
-              disabled={!inputValue.trim() || isGenerating}
-              className={cn(
-                "inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0",
-                inputValue.trim() && !isGenerating
-                  ? "bg-primary text-on-primary hover:bg-secondary"
-                  : "bg-surface-container-high text-on-surface-variant cursor-not-allowed"
+              {!isRecordingVoice && (
+                <button
+                  type="submit"
+                  disabled={!inputValue.trim() || isGenerating}
+                  aria-label="Send message"
+                  title="Send message"
+                  className={cn(
+                    "w-9 h-9 rounded-full inline-flex items-center justify-center transition-all cursor-pointer shrink-0",
+                    inputValue.trim() && !isGenerating
+                      ? "bg-primary text-on-primary hover:bg-secondary shadow-xs"
+                      : "bg-surface-container-high text-on-surface-variant/60 cursor-not-allowed"
+                  )}
+                >
+                  <ArrowUp className="w-[18px] h-[18px]" aria-hidden="true" />
+                </button>
               )}
-            >
-              <span>Send</span>
-              <ArrowUp className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
-            </button>
+            </div>
           </div>
         </form>
 

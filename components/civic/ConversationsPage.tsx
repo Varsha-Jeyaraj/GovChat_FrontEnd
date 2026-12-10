@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Clock,
-  Landmark,
   Loader2,
   MessageSquare,
   Plus,
@@ -20,6 +19,7 @@ import { civicClient } from "@/api/client";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BrandLogo } from "./BrandLogo";
 
 function formatRelativeDate(iso: string): string {
   const d = new Date(iso);
@@ -131,15 +131,13 @@ export function ConversationsPage() {
           </Link>
 
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center border border-accent/60 shrink-0">
-              <Landmark className="w-4 h-4 text-accent" aria-hidden="true" />
-            </span>
+            <BrandLogo size="sm" className="w-8 h-8" />
             <div className="min-w-0">
               <h1 className="font-headline text-sm sm:text-base font-bold text-primary leading-tight truncate">
                 All Conversations
               </h1>
               <p className="text-[11px] text-on-surface-variant hidden sm:block">
-                LankaCivic • Resume any previous citizen inquiry
+                GovCompass LK • Resume any previous citizen inquiry
               </p>
             </div>
           </div>

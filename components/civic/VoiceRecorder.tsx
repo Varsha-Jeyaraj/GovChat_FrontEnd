@@ -1,76 +1,49 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  Mic,
-  Pause,
-  Play,
-  RotateCcw,
-  Square,
-  Volume2,
-  X,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { Check, Loader2, Mic, X } from "lucide-react";
+import { toast } from "sonner";
 import { LanguageCode } from "@/types/api";
 import { cn } from "@/lib/utils";
 
 interface VoiceRecorderProps {
   language: LanguageCode;
   disabled?: boolean;
-  /** Transcribe only (no answer is generated or saved until the user confirms). */
+  /** Transcribe audio into text placed straight into the main chat input. */
   onTranscribe: (audio: Blob, language: LanguageCode) => Promise<string>;
-  /** Send the confirmed (possibly edited) transcript once, as a voice turn. */
-  onSendTranscript: (transcript: string) => void;
+  /** Called with the transcribed text so the parent inserts it into the main input box. */
+  onTranscriptReady: (transcript: string) => void;
+  /** Notifies ChatPane when recording starts/stops so it can swap to inline dictation UI. */
+  onRecordingStateChange?: (isRecording: boolean) => void;
 }
 
-type VoiceStage = "idle" | "recording" | "transcribing" | "confirm_transcript";
+type VoiceStage = "idle" | "recording" | "transcribing";
+
+const WAVE_BARS = [0.45, 0.85, 0.6, 1, 0.7, 0.9, 0.5, 0.8, 0.55];
 
 export function VoiceRecorder({
   language,
   disabled = false,
   onTranscribe,
-  onSendTranscript,
+  onTranscriptReady,
+  onRecordingStateChange,
 }: VoiceRecorderProps) {
   const [stage, setStage] = useState<VoiceStage>("idle");
   const [seconds, setSeconds] = useState(0);
-  const [micError, setMicError] = useState<string | null>(null);
-  const [editableTranscript, setEditableTranscript] = useState("");
-  const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
-  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const cancelledRef = useRef(false);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
       streamRef.current?.getTracks().forEach((tr) => tr.stop());
-      previewAudioRef.current?.pause();
     };
   }, []);
-
-  // Release the previous recording's object URL whenever it is replaced or cleared.
-  useEffect(() => {
-    return () => {
-      if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-    };
-  }, [recordingUrl]);
-
-  const stopPreview = () => {
-    previewAudioRef.current?.pause();
-    previewAudioRef.current = null;
-    setIsPlayingPreview(false);
-  };
-
-  const resetTranscript = () => {
-    stopPreview();
-    setStage("idle");
-    setEditableTranscript("");
-    setRecordingUrl(null);
-  };
 
   const stopTimer = () => {
     if (timerRef.current) {
@@ -79,10 +52,14 @@ export function VoiceRecorder({
     }
   };
 
+  const setRecordingStage = (next: VoiceStage) => {
+    setStage(next);
+    onRecordingStateChange?.(next === "recording");
+  };
+
   const startRecording = async () => {
-    setMicError(null);
-    stopPreview();
-    setRecordingUrl(null);
+    if (disabled || stage !== "idle") return;
+    cancelledRef.current = false;
 
     if (
       typeof navigator === "undefined" ||
@@ -92,11 +69,8 @@ export function VoiceRecorder({
         language === "si"
           ? "තාත්තා නිවසේදී නැති වුණා, ග්‍රාම නිලධාරී ළඟට යන්න ඕනෑද?"
           : "thaththa nathi una, grama sevaka lagata yanna onada?";
-      setMicError(
-        "Microphone unavailable in this browser. Using editable voice transcript preview."
-      );
-      setEditableTranscript(sample);
-      setStage("confirm_transcript");
+      toast.info("Microphone unavailable — sample text placed in input.");
+      onTranscriptReady(sample);
       return;
     }
 
@@ -110,38 +84,45 @@ export function VoiceRecorder({
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
+        if (cancelledRef.current) {
+          setRecordingStage("idle");
+          return;
+        }
         const blob = new Blob(chunksRef.current, {
           type: recorder.mimeType || "audio/webm",
         });
-        setRecordingUrl(URL.createObjectURL(blob));
-        setStage("transcribing");
+        setRecordingStage("transcribing");
         try {
           const transcript = await onTranscribe(blob, language);
-          setEditableTranscript(transcript);
-          setStage("confirm_transcript");
+          if (transcript.trim()) {
+            onTranscriptReady(transcript.trim());
+          } else {
+            toast.info("No speech detected. Try speaking clearly.");
+          }
         } catch {
-          setMicError("Could not transcribe audio. Please type your question.");
-          setStage("idle");
+          toast.error("Could not transcribe audio. Please type your question.");
+        } finally {
+          setRecordingStage("idle");
         }
       };
 
       mediaRecorderRef.current = recorder;
       recorder.start();
       setSeconds(0);
-      setStage("recording");
+      setRecordingStage("recording");
       timerRef.current = window.setInterval(() => {
         setSeconds((s) => s + 1);
       }, 1000);
     } catch {
-      setMicError(
-        "Microphone permission denied — you can edit this voice sample or type directly."
+      toast.warning("Microphone access denied — sample placed in input.");
+      onTranscriptReady(
+        "thaththa nathi una, grama sevaka lagata yanna onada?"
       );
-      setEditableTranscript("thaththa nathi una, grama sevaka lagata yanna onada?");
-      setStage("confirm_transcript");
     }
   };
 
-  const stopRecording = () => {
+  const cancelRecording = () => {
+    cancelledRef.current = true;
     stopTimer();
     if (
       mediaRecorderRef.current &&
@@ -149,126 +130,111 @@ export function VoiceRecorder({
     ) {
       mediaRecorderRef.current.stop();
     } else {
-      setStage("idle");
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      setRecordingStage("idle");
     }
   };
 
-  const confirmAndSend = () => {
-    const text = editableTranscript.trim();
-    if (!text) return;
-    onSendTranscript(text);
-    resetTranscript();
-  };
-
-  // Replay the citizen's own recording so they can compare it with the transcript.
-  const playRecording = () => {
-    if (isPlayingPreview) {
-      stopPreview();
-      return;
+  const confirmRecording = () => {
+    cancelledRef.current = false;
+    stopTimer();
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
+      mediaRecorderRef.current.stop();
+    } else {
+      setRecordingStage("idle");
     }
-    if (!recordingUrl) return;
-    const audio = new Audio(recordingUrl);
-    previewAudioRef.current = audio;
-    audio.onended = () => setIsPlayingPreview(false);
-    audio.onerror = () => setIsPlayingPreview(false);
-    setIsPlayingPreview(true);
-    audio.play().catch(() => setIsPlayingPreview(false));
   };
 
   const formattedTime = `0:${String(seconds).padStart(2, "0")}`;
 
-  return (
-    <div className="flex flex-col gap-2">
-      {/* Editable Transcript Confirmation Strip */}
-      {stage === "confirm_transcript" && (
-        <div className="rounded-xl bg-primary-container/70 border border-secondary/30 p-3 flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-primary flex items-center gap-1.5">
-              <Volume2 className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
-              <span>
-                Edit transcript before sending (Sinhala / Tamil / SinGlish):
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={resetTranscript}
-              aria-label="Discard transcript"
-              className="text-on-surface-variant hover:text-on-surface cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          {micError && <p className="text-[11px] text-warning">{micError}</p>}
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <input
-              type="text"
-              value={editableTranscript}
-              onChange={(e) => setEditableTranscript(e.target.value)}
-              className="flex-1 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-[16px] sm:text-xs text-on-surface focus:border-secondary focus:outline-none"
-            />
-            <div className="flex items-center gap-1.5 shrink-0">
-              {recordingUrl && (
-              <button
-                type="button"
-                onClick={playRecording}
-                title={isPlayingPreview ? "Stop audio" : "Replay your recording"}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container cursor-pointer"
-              >
-                {isPlayingPreview ? (
-                  <Pause className="w-3 h-3" aria-hidden="true" />
-                ) : (
-                  <Play className="w-3 h-3" aria-hidden="true" />
-                )}
-                <span>{isPlayingPreview ? "Stop" : "Replay"}</span>
-              </button>
-              )}
-              <button
-                type="button"
-                onClick={confirmAndSend}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-on-primary hover:bg-secondary text-xs font-semibold cursor-pointer"
-              >
-                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Send Voice</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Mic Button */}
-      <div className="inline-flex items-center gap-1.5">
-        {stage === "recording" ? (
-          <button
-            type="button"
-            onClick={stopRecording}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-error text-on-error text-xs font-semibold animate-pulse cursor-pointer"
-          >
-            <Square className="w-3 h-3 fill-current" aria-hidden="true" />
-            <span>Stop ({formattedTime})</span>
-          </button>
-        ) : stage === "transcribing" ? (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-secondary text-xs font-semibold">
-            <RotateCcw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-            <span>Transcribing...</span>
+  if (stage === "recording") {
+    return (
+      <div className="w-full flex items-center justify-between gap-3 px-2 py-1">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-error" />
           </span>
-        ) : (
+          <span className="text-xs font-semibold text-primary">Listening</span>
+          <span className="font-mono text-xs tabular-nums text-on-surface-variant">
+            {formattedTime}
+          </span>
+        </div>
+
+        {/* Subtle animated audio waveform */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:flex items-center gap-1 h-6 flex-1 justify-center max-w-[180px]"
+        >
+          {WAVE_BARS.map((heightRatio, idx) => (
+            <motion.span
+              key={idx}
+              className="w-1 rounded-full bg-secondary/75"
+              animate={{
+                height: [6, Math.round(heightRatio * 20), 8],
+              }}
+              transition={{
+                duration: 0.9,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: idx * 0.08,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            disabled={disabled}
-            onClick={startRecording}
-            aria-label="Push-to-talk voice recorder"
-            title="Push-to-talk voice input (EN / SI / TA / SinGlish)"
-            className={cn(
-              "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface text-xs font-medium transition-colors cursor-pointer disabled:opacity-40"
-            )}
+            onClick={cancelRecording}
+            aria-label="Cancel voice recording"
+            title="Cancel"
+            className="w-9 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Mic className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Voice</span>
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
-        )}
+          <button
+            type="button"
+            onClick={confirmRecording}
+            aria-label="Transcribe voice to input"
+            title="Done speaking"
+            className="w-9 h-9 rounded-full bg-primary text-on-primary hover:bg-secondary flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+          >
+            <Check className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={disabled || stage === "transcribing"}
+      onClick={startRecording}
+      aria-label={
+        stage === "transcribing" ? "Transcribing voice..." : "Dictate voice"
+      }
+      title={
+        stage === "transcribing"
+          ? "Transcribing voice..."
+          : "Voice dictation (EN / SI / TA / SinGlish)"
+      }
+      className={cn(
+        "w-9 h-9 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-45 shrink-0",
+        stage === "transcribing"
+          ? "bg-primary-container text-primary"
+          : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+      )}
+    >
+      {stage === "transcribing" ? (
+        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+      ) : (
+        <Mic className="w-[18px] h-[18px]" aria-hidden="true" />
+      )}
+    </button>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CheckCircle2, FileUp, Loader2, Paperclip } from "lucide-react";
+import { CheckCircle2, FileUp, Loader2, Plus } from "lucide-react";
 import { DocumentAnalyzeResponse } from "@/types/api";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +30,7 @@ export function AttachmentDrop({
   };
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex items-center gap-1.5">
       <input
         ref={inputRef}
         type="file"
@@ -49,29 +49,23 @@ export function AttachmentDrop({
         aria-label="Attach Form B33, GN Report, CR2, or NIC"
         title="Attach document (Form B33 / GN Report / CR2 / NIC)"
         className={cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer disabled:opacity-50",
+          "w-9 h-9 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-45 shrink-0",
           isUploading
             ? "bg-primary-container text-primary"
             : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
         )}
       >
         {isUploading ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            <span>Scanning Doc...</span>
-          </>
+          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
         ) : (
-          <>
-            <Paperclip className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Attach Doc (B33/GN/NIC)</span>
-          </>
+          <Plus className="w-[18px] h-[18px]" aria-hidden="true" />
         )}
       </button>
 
       {lastAnalyzedDoc && !isUploading && (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container text-[11px] font-semibold">
-          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-          <span>{lastAnalyzedDoc.detected_doc_type} Verified</span>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container text-[11px] font-semibold max-w-[160px] truncate">
+          <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+          <span className="truncate">{lastAnalyzedDoc.detected_doc_type}</span>
         </span>
       )}
     </div>

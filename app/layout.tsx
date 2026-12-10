@@ -47,9 +47,13 @@ const notoSansTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: "LankaCivic — Sri Lanka AI Public Information Assistant",
+  title: "GovCompass LK — Sri Lanka AI Public Information Assistant",
   description:
     "Trusted Sri Lankan Public Information & Civic Services AI Assistant supporting English, Sinhala, Tamil, and SinGlish/TanGlish.",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({

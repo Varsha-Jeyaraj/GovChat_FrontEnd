@@ -7,11 +7,12 @@ import {
   CalendarCheck,
   CheckCircle2,
   Database,
+  Eye,
+  EyeOff,
   FileUp,
   FlaskConical,
   Globe,
   History,
-  Landmark,
   Loader2,
   Lock,
   LogOut,
@@ -31,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BrandLogo } from "./BrandLogo";
 import { EvalLabTab } from "./EvalLabTab";
 
 type AdminTab = "ingest" | "sources" | "sync" | "eval";
@@ -76,6 +78,7 @@ export function AdminPortal() {
   const [password, setPassword] = useState("admin123");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>("ingest");
   const [sources, setSources] = useState<KnowledgeSource[]>([]);
@@ -271,12 +274,10 @@ export function AdminPortal() {
         <div className="w-full max-w-md bg-surface border border-outline-variant rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col gap-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center border border-accent/60">
-                <Landmark className="w-5 h-5 text-accent" aria-hidden="true" />
-              </span>
+              <BrandLogo size="lg" />
               <div>
                 <h1 className="font-headline text-lg font-bold text-primary">
-                  LankaCivic Admin Portal
+                  GovCompass LK Admin Portal
                 </h1>
                 <p className="text-xs text-on-surface-variant">
                   Protected Knowledge &amp; Sync Manager
@@ -308,12 +309,28 @@ export function AdminPortal() {
 
             <label className="flex flex-col gap-1.5 text-xs">
               <span className="font-semibold text-on-surface">Password</span>
-              <Input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="relative flex items-center">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  title={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </label>
 
             <Button type="submit" disabled={isLoggingIn} className="w-full">
@@ -359,12 +376,10 @@ export function AdminPortal() {
             <span className="hidden sm:inline">Citizen Chat</span>
           </Link>
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center border border-accent/60 shrink-0">
-              <Landmark className="w-4 h-4 text-accent" aria-hidden="true" />
-            </span>
+            <BrandLogo size="sm" className="w-8 h-8" />
             <div className="min-w-0">
               <h1 className="font-headline text-sm sm:text-base font-bold text-primary leading-tight truncate">
-                LankaCivic Admin
+                GovCompass LK Admin
               </h1>
               <p className="text-[11px] text-on-surface-variant hidden sm:block truncate">
                 Government Source Ingestion &amp; Mon–Fri Fact Sync

@@ -1,18 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import {
-  AppWindow,
+  Eye,
+  EyeOff,
   History,
-  Landmark,
-  Lock,
+  LogIn,
+  LogOut,
   MessageSquare,
   Plus,
   Trash2,
   X,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Sidebar,
   SidebarContent,
@@ -34,18 +44,92 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ChatSessionSummary, LanguageCode } from "@/types/api";
+import { ChatSessionSummary } from "@/types/api";
 import { civicClient } from "@/api/client";
-import { DomainAccordion } from "./DomainAccordion";
+import { BrandLogo } from "./BrandLogo";
 import { LankaCivicPlugin, LankaCivicPluginHandle } from "./PluginWidget";
+
+interface CitizenUser {
+  name: string;
+  email: string;
+}
+
+const CITIZEN_USER_KEY = "govcompass_citizen_user";
+const CITIZEN_AUTH_EVENT = "govcompass-citizen-auth";
+
+const CHAT_BUCKETS = [
+  "Today",
+  "Yesterday",
+  "Previous 7 Days",
+  "Older",
+] as const;
+
+type ChatBucket = (typeof CHAT_BUCKETS)[number];
+
+function getChatDateBucket(iso: string): ChatBucket {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Older";
+  const now = new Date();
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+  const startOfTarget = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diffDays = Math.round(
+    (startOfToday.getTime() - startOfTarget.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays <= 7) return "Previous 7 Days";
+  return "Older";
+}
+
+function subscribeCitizenUser(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(CITIZEN_AUTH_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(CITIZEN_AUTH_EVENT, cb);
+  };
+}
+
+function getCitizenUserSnapshot(): string | null {
+  return window.sessionStorage.getItem(CITIZEN_USER_KEY);
+}
+
+function getCitizenUserServerSnapshot(): string | null {
+  return null;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 function PortalShell() {
   const { open, setOpen, setOpenMobile, isMobile, state } = useSidebar();
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([]);
   const [sessionsLoading, setSessionsLoading] = useState<boolean>(true);
   const [activeSessionId, setActiveSessionId] = useState<string>("");
-  const [activeLanguage, setActiveLanguage] = useState<LanguageCode>("auto");
   const pluginRef = useRef<LankaCivicPluginHandle>(null);
+
+  const rawUser = useSyncExternalStore(
+    subscribeCitizenUser,
+    getCitizenUserSnapshot,
+    getCitizenUserServerSnapshot
+  );
+  const citizenUser: CitizenUser | null = rawUser
+    ? (JSON.parse(rawUser) as CitizenUser)
+    : null;
+
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [loginName, setLoginName] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   const refreshSessions = useCallback(() => {
     civicClient
@@ -58,11 +142,6 @@ function PortalShell() {
   useEffect(() => {
     refreshSessions();
   }, [refreshSessions]);
-
-  const triggerPrompt = (text: string) => {
-    pluginRef.current?.sendMessage(text);
-    setOpenMobile(false);
-  };
 
   const triggerNewChat = () => {
     pluginRef.current?.resetChat();
@@ -87,9 +166,37 @@ function PortalShell() {
     refreshSessions();
   };
 
+  const handleCitizenLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = loginName.trim() || "Citizen User";
+    const trimmedEmail = loginEmail.trim() || "citizen@govcompass.lk";
+    const user: CitizenUser = { name: trimmedName, email: trimmedEmail };
+    window.sessionStorage.setItem(CITIZEN_USER_KEY, JSON.stringify(user));
+    window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
+    setLoginModalOpen(false);
+    setLoginName("");
+    setLoginEmail("");
+    setLoginPassword("");
+    setShowLoginPassword(false);
+  };
+
+  const handleCitizenLogout = () => {
+    window.sessionStorage.removeItem(CITIZEN_USER_KEY);
+    window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
+  };
+
   const nonEmptySessions = sessions.filter((s) => s.message_count > 0);
-  const visibleSessions = nonEmptySessions.slice(0, 4);
   const isCollapsedIcons = state === "collapsed" && !isMobile;
+
+  const groupedSessions: Record<ChatBucket, ChatSessionSummary[]> = {
+    Today: [],
+    Yesterday: [],
+    "Previous 7 Days": [],
+    Older: [],
+  };
+  for (const s of nonEmptySessions) {
+    groupedSessions[getChatDateBucket(s.updated_at)].push(s);
+  }
 
   return (
     <>
@@ -100,15 +207,13 @@ function PortalShell() {
             <button
               type="button"
               onClick={triggerNewChat}
-              title="LankaCivic — New chat"
+              title="GovCompass LK — New chat"
               className="flex items-center gap-2.5 text-left cursor-pointer min-w-0"
             >
-              <span className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center border border-accent/60 shadow-xs shrink-0">
-                <Landmark className="w-5 h-5 text-accent" aria-hidden="true" />
-              </span>
+              <BrandLogo size="md" />
               <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
                 <span className="font-headline text-base font-bold text-primary leading-tight truncate">
-                  LankaCivic
+                  GovCompass LK
                 </span>
                 <span className="text-[11px] font-medium text-on-surface-variant truncate">
                   Public Information AI
@@ -158,11 +263,35 @@ function PortalShell() {
           </TooltipPrimitive.Root>
         </SidebarHeader>
 
-        {/* Scrollable Navigation Middle */}
+        {/* Scrollable Navigation Middle: Recent Chats Only */}
         <SidebarContent>
-          {/* Recent Chats (Always visible, bounded to 4 + Show All link) */}
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
+          {/* Icon-collapsed quick shortcut to Recent / All Chats */}
+          {isCollapsedIcons && (
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      tooltip="Recent Chats"
+                      render={
+                        <Link
+                          href="/conversations"
+                          onClick={() => setOpenMobile(false)}
+                        />
+                      }
+                    >
+                      <History className="text-secondary" aria-hidden="true" />
+                      <span>Recent Chats</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+
+          {/* Full-Height Chats List Grouped by Date */}
+          <SidebarGroup className="flex-1 group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel>Chats</SidebarGroupLabel>
             <SidebarGroupAction asChild>
               <Link
                 href="/conversations"
@@ -173,152 +302,148 @@ function PortalShell() {
                   : "Show all →"}
               </Link>
             </SidebarGroupAction>
-            <SidebarGroupContent>
+            <SidebarGroupContent className="flex flex-col gap-3">
               {sessionsLoading ? (
                 <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuSkeleton />
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuSkeleton />
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuSkeleton />
-                  </SidebarMenuItem>
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <SidebarMenuItem key={idx}>
+                      <SidebarMenuSkeleton />
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
-              ) : visibleSessions.length === 0 ? (
-                <p className="px-2.5 py-2 rounded-lg bg-surface-container-low/70 border border-dashed border-outline-variant text-[11.5px] text-on-surface-variant">
-                  No recent chats yet
+              ) : nonEmptySessions.length === 0 ? (
+                <p className="px-2.5 py-2.5 rounded-xl bg-surface-container-low/70 border border-dashed border-outline-variant text-xs text-on-surface-variant">
+                  No chats yet. Start a conversation to see your history here.
                 </p>
               ) : (
-                <SidebarMenu className="max-h-[168px] overflow-y-auto no-scrollbar">
-                  {visibleSessions.map((sess) => {
-                    const isActive = sess.session_id === activeSessionId;
-                    return (
-                      <SidebarMenuItem key={sess.session_id}>
-                        <SidebarMenuButton
-                          size="sm"
-                          isActive={isActive}
-                          onClick={() =>
-                            void handleSelectSession(sess.session_id)
-                          }
-                          className="pr-8"
-                        >
-                          <MessageSquare
-                            className="text-on-surface-variant"
-                            aria-hidden="true"
-                          />
-                          <span>{sess.title}</span>
-                        </SidebarMenuButton>
-                        <SidebarMenuAction
-                          showOnHover
-                          onClick={(e) =>
-                            void handleDeleteSession(e, sess.session_id)
-                          }
-                          aria-label={`Delete conversation ${sess.title}`}
-                        >
-                          <Trash2 className="w-3 h-3" aria-hidden="true" />
-                        </SidebarMenuAction>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
+                CHAT_BUCKETS.map((bucket) => {
+                  const bucketItems = groupedSessions[bucket];
+                  if (bucketItems.length === 0) return null;
+                  return (
+                    <div key={bucket} className="flex flex-col gap-1">
+                      <span className="px-2 pt-1 text-[11px] font-medium text-on-surface-variant/85">
+                        {bucket}
+                      </span>
+                      <SidebarMenu>
+                        {bucketItems.map((sess) => {
+                          const isActive = sess.session_id === activeSessionId;
+                          return (
+                            <SidebarMenuItem key={sess.session_id}>
+                              <SidebarMenuButton
+                                size="sm"
+                                isActive={isActive}
+                                onClick={() =>
+                                  void handleSelectSession(sess.session_id)
+                                }
+                                className="pr-8"
+                              >
+                                <MessageSquare
+                                  className="text-on-surface-variant"
+                                  aria-hidden="true"
+                                />
+                                <span>{sess.title}</span>
+                              </SidebarMenuButton>
+                              <SidebarMenuAction
+                                showOnHover
+                                onClick={(e) =>
+                                  void handleDeleteSession(e, sess.session_id)
+                                }
+                                aria-label={`Delete conversation ${sess.title}`}
+                              >
+                                <Trash2 className="w-3 h-3" aria-hidden="true" />
+                              </SidebarMenuAction>
+                            </SidebarMenuItem>
+                          );
+                        })}
+                      </SidebarMenu>
+                    </div>
+                  );
+                })
               )}
-            </SidebarGroupContent>
-          </SidebarGroup>
-
-          {/* Collapsible Civic Service Domains */}
-          <DomainAccordion
-            language={activeLanguage}
-            onSelectPrompt={(prompt) => triggerPrompt(prompt)}
-          />
-
-          {/* Modes & Tools */}
-          <SidebarGroup className="border-t border-sidebar-border/70 pt-2">
-            <SidebarGroupLabel>Modes &amp; Tools</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    tooltip="Recent & All Conversations"
-                    render={
-                      <Link
-                        href="/conversations"
-                        onClick={() => setOpenMobile(false)}
-                      />
-                    }
-                  >
-                    <History className="text-secondary" aria-hidden="true" />
-                    <span>All Conversations</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    tooltip="Superapp Iframe Simulator"
-                    className="bg-primary-container/60 text-primary hover:bg-primary-container font-semibold"
-                    render={
-                      <a
-                        href="/superapp-demo.html"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      />
-                    }
-                  >
-                    <AppWindow
-                      className="text-secondary"
-                      aria-hidden="true"
-                    />
-                    <span>Superapp Iframe Simulator</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    tooltip="Admin Portal"
-                    render={<Link href="/admin" />}
-                  >
-                    <Lock className="text-accent" aria-hidden="true" />
-                    <span>Admin Portal</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
 
         <SidebarSeparator />
 
-        {/* Sticky Bottom Citizen Profile */}
+        {/* Sticky Bottom Login / Account */}
         <SidebarFooter>
-          <TooltipPrimitive.Root>
-            <TooltipPrimitive.Trigger asChild>
-              <div className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-container-low border border-outline-variant group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:justify-center">
-                <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold shrink-0">
-                  NP
-                </div>
-                <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-                  <span className="text-[13px] font-semibold text-on-surface truncate">
-                    Nimali Perera
-                  </span>
-                  <span className="text-[11.5px] text-on-surface-variant truncate">
-                    Colombo • Citizen
-                  </span>
-                </div>
-              </div>
-            </TooltipPrimitive.Trigger>
-            {isCollapsedIcons && (
-              <TooltipPrimitive.Portal>
-                <TooltipPrimitive.Content
-                  side="right"
-                  sideOffset={8}
-                  className="z-50 rounded-lg bg-primary text-on-primary px-2.5 py-1 text-xs font-semibold shadow-md"
+          {citizenUser ? (
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface-container-low border border-outline-variant group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:justify-center">
+              <TooltipPrimitive.Root>
+                <TooltipPrimitive.Trigger asChild>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold shrink-0">
+                      {getInitials(citizenUser.name)}
+                    </div>
+                    <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
+                      <span className="text-[13px] font-semibold text-on-surface truncate">
+                        {citizenUser.name}
+                      </span>
+                      <span className="text-[11px] text-on-surface-variant truncate">
+                        {citizenUser.email}
+                      </span>
+                    </div>
+                  </div>
+                </TooltipPrimitive.Trigger>
+                {isCollapsedIcons && (
+                  <TooltipPrimitive.Portal>
+                    <TooltipPrimitive.Content
+                      side="right"
+                      sideOffset={8}
+                      className="z-50 rounded-lg bg-primary text-on-primary px-2.5 py-1 text-xs font-semibold shadow-md"
+                    >
+                      {citizenUser.name}
+                    </TooltipPrimitive.Content>
+                  </TooltipPrimitive.Portal>
+                )}
+              </TooltipPrimitive.Root>
+
+              <button
+                type="button"
+                onClick={handleCitizenLogout}
+                aria-label="Sign out"
+                title="Sign out"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-error transition-colors cursor-pointer shrink-0 group-data-[collapsible=icon]:hidden"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <TooltipPrimitive.Root>
+              <TooltipPrimitive.Trigger asChild>
+                <button
+                  type="button"
+                  onClick={() => setLoginModalOpen(true)}
+                  aria-label="Login"
+                  className="w-full flex items-center gap-2.5 p-2 rounded-xl bg-surface-container-low hover:bg-primary-container/60 border border-outline-variant text-left transition-colors cursor-pointer group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent"
                 >
-                  Nimali Perera • Colombo
-                </TooltipPrimitive.Content>
-              </TooltipPrimitive.Portal>
-            )}
-          </TooltipPrimitive.Root>
+                  <span className="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+                    <LogIn className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
+                    <span className="text-[13px] font-semibold text-primary truncate">
+                      Login
+                    </span>
+                    <span className="text-[11px] text-on-surface-variant truncate">
+                      Save &amp; sync your inquiries
+                    </span>
+                  </div>
+                </button>
+              </TooltipPrimitive.Trigger>
+              {isCollapsedIcons && (
+                <TooltipPrimitive.Portal>
+                  <TooltipPrimitive.Content
+                    side="right"
+                    sideOffset={8}
+                    className="z-50 rounded-lg bg-primary text-on-primary px-2.5 py-1 text-xs font-semibold shadow-md"
+                  >
+                    Login
+                  </TooltipPrimitive.Content>
+                </TooltipPrimitive.Portal>
+              )}
+            </TooltipPrimitive.Root>
+          )}
         </SidebarFooter>
 
         <SidebarRail />
@@ -328,17 +453,96 @@ function PortalShell() {
       <SidebarInset>
         <LankaCivicPlugin
           ref={pluginRef}
-          language="auto"
+          language="en"
           sidebarOpenDesktop={open}
           onExpandDesktopSidebar={() => setOpen(true)}
           onOpenMobileDrawer={() => setOpenMobile(true)}
-          onLanguageChange={setActiveLanguage}
           onSessionActivity={(sid) => {
             setActiveSessionId(sid);
             refreshSessions();
           }}
         />
       </SidebarInset>
+
+      {/* Citizen Login Dialog */}
+      <Dialog open={loginModalOpen} onOpenChange={setLoginModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-2.5 mb-1">
+              <BrandLogo size="sm" />
+              <DialogTitle>Sign in to GovCompass LK</DialogTitle>
+            </div>
+            <DialogDescription>
+              Sign in to personalize and keep track of your public service
+              inquiries.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCitizenLogin} className="flex flex-col gap-3.5 mt-2">
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="font-semibold text-on-surface">Full Name</span>
+              <Input
+                type="text"
+                required
+                placeholder="e.g. Nimali Perera"
+                value={loginName}
+                onChange={(e) => setLoginName(e.target.value)}
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="font-semibold text-on-surface">Email</span>
+              <Input
+                type="email"
+                required
+                placeholder="e.g. nimali@example.lk"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="font-semibold text-on-surface">Password</span>
+              <div className="relative flex items-center">
+                <Input
+                  type={showLoginPassword ? "text" : "password"}
+                  required
+                  placeholder="Enter your password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPassword((prev) => !prev)}
+                  aria-label={
+                    showLoginPassword ? "Hide password" : "Show password"
+                  }
+                  title={showLoginPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+                >
+                  {showLoginPassword ? (
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </label>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setLoginModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">Login</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -176,7 +176,7 @@ export function EvalLabTab() {
             </span>
             <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
               <span className="w-2.5 h-2.5 rounded-sm bg-primary" />
-              LankaCivic Hybrid
+              GovCompass LK Hybrid
             </span>
           </div>
         </div>

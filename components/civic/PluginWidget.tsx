@@ -82,7 +82,6 @@ export const LankaCivicPlugin = forwardRef<
     sidebarOpenDesktop = false,
     onOpenMobileDrawer,
     onExpandDesktopSidebar,
-    onOpenAdmin,
     onChecklistChange,
     onSessionActivity,
     onLanguageChange,
@@ -543,20 +542,14 @@ export const LankaCivicPlugin = forwardRef<
       )}
     >
       <HeaderBar
-        language={language}
         embedded={embedded}
         sidebarOpenDesktop={sidebarOpenDesktop}
         checklist={checklist}
         checklistOpen={checklistOpen}
         onToggleChecklistOpen={() => setChecklistOpen((o) => !o)}
-        onChangeLanguage={(lang) => {
-          setUserLanguageOverride(lang);
-          onLanguageChange?.(lang);
-        }}
         onNewChat={handleNewChat}
         onOpenMobileDrawer={onOpenMobileDrawer}
         onExpandDesktopSidebar={onExpandDesktopSidebar}
-        onOpenAdmin={onOpenAdmin}
       />
 
       <div className="flex-1 flex min-h-0 overflow-hidden">
