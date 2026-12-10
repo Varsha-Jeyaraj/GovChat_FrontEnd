@@ -51,7 +51,11 @@ export const metadata: Metadata = {
   description:
     "Trusted Sri Lankan Public Information & Civic Services AI Assistant supporting English, Sinhala, Tamil, and SinGlish/TanGlish.",
   icons: {
-    icon: "/logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
     apple: "/logo.png",
   },
 };

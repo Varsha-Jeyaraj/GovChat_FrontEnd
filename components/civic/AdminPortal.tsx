@@ -30,6 +30,13 @@ import { ADMIN_SESSION_EXPIRED_EVENT, civicClient } from "@/api/client";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandLogo } from "./BrandLogo";
@@ -118,6 +125,7 @@ export function AdminPortal() {
   const [domainFilter, setDomainFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isSyncing, setIsSyncing] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [loadedForToken, setLoadedForToken] = useState<string | null>(null);
   const isLoadingData = Boolean(token) && loadedForToken !== token;
 
@@ -179,6 +187,7 @@ export function AdminPortal() {
   const handleLogout = () => {
     window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
     window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
+    setLogoutConfirmOpen(false);
   };
 
   const handleAddUrl = async (e: React.FormEvent) => {
@@ -397,7 +406,7 @@ export function AdminPortal() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={handleLogout}
+            onClick={() => setLogoutConfirmOpen(true)}
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Logout</span>
@@ -972,6 +981,41 @@ export function AdminPortal() {
         {/* Tab 4: Admin-Only Eval Lab */}
         {activeTab === "eval" && <EvalLabTab />}
       </main>
+
+      <Dialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
+        <DialogContent className="max-w-[380px] rounded-3xl p-6 border-outline-variant bg-surface">
+          <DialogHeader className="items-center text-center gap-2.5">
+            <span className="w-11 h-11 rounded-full bg-error-container text-error flex items-center justify-center">
+              <LogOut className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <DialogTitle className="font-headline text-lg font-bold text-primary text-center">
+              Log out of Admin Portal?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-on-surface-variant text-center">
+              You will need to sign in again with your admin credentials to
+              manage sources or run syncs.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-2.5 mt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setLogoutConfirmOpen(false)}
+              className="h-10 rounded-full"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleLogout}
+              className="h-10 rounded-full"
+            >
+              Logout
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
