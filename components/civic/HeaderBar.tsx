@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ChecklistState, LanguageCode } from "@/types/api";
 import { cn } from "@/lib/utils";
+import { checklistStrings } from "@/lib/checklistStrings";
 
 interface HeaderBarProps {
   language: LanguageCode;
@@ -137,7 +138,7 @@ export function HeaderBar({
               )}
             >
               <ClipboardList className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>To-Do</span>
+              <span>{checklistStrings(checklist).todo}</span>
               <span
                 className={cn(
                   "font-mono px-1.5 rounded-full text-[10.5px]",
@@ -191,7 +192,10 @@ export function HeaderBar({
           >
             <ClipboardList className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
-              {checklistOpen ? "Hide To-Do" : "Open To-Do"} (
+              {checklistOpen
+                ? checklistStrings(checklist).hideTodo
+                : checklistStrings(checklist).openTodo}{" "}
+              (
               {checklist.completed_count}/{checklist.total_count})
             </span>
           </button>

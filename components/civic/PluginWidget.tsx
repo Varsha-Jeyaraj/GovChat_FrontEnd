@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
 import { ChatPane, PluginMessageItem } from "./ChatPane";
 import { ChecklistCard } from "./ChecklistCard";
+import { checklistStrings } from "@/lib/checklistStrings";
 import { CitationDrawer } from "./CitationDrawer";
 
 function subscribePopState(callback: () => void): () => void {
@@ -216,7 +217,7 @@ export const LankaCivicPlugin = forwardRef<
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="font-headline text-[13.5px] font-bold text-primary tracking-[-0.01em] truncate">
-                All steps completed
+                {checklistStrings(nextState).allDone}
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -229,7 +230,7 @@ export const LankaCivicPlugin = forwardRef<
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-primary border border-secondary/25 hover:bg-primary hover:text-on-primary text-xs font-semibold transition-colors cursor-pointer"
               >
                 <ClipboardList className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>To-Do</span>
+                <span>{checklistStrings(nextState).todo}</span>
               </button>
               <button
                 type="button"
@@ -505,7 +506,9 @@ export const LankaCivicPlugin = forwardRef<
             ...s,
             completed: nextCompleted,
             completed_via: nextCompleted ? ("manual" as const) : undefined,
-            evidence_note: nextCompleted ? "Checked by user" : undefined,
+            evidence_note: nextCompleted
+              ? checklistStrings(checklist).checkedByUser
+              : undefined,
           }
         : s
     );

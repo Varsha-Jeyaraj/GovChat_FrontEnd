@@ -36,6 +36,8 @@ export interface ChecklistState {
   steps: ChecklistStep[];
   completed_count: number;
   total_count: number;
+  /** Language the steps are written in (follows the user's latest message). */
+  language?: "en" | "si" | "ta";
 }
 
 export interface NormalizedQueries {

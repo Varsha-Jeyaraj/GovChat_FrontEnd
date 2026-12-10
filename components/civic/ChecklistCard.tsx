@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ChecklistState, EmotionType } from "@/types/api";
 import { cn } from "@/lib/utils";
+import { checklistStrings } from "@/lib/checklistStrings";
 import { Badge } from "@/components/ui/badge";
 
 interface ChecklistCardProps {
@@ -33,6 +34,7 @@ export function ChecklistCard({
   onClose,
 }: ChecklistCardProps) {
   const [copied, setCopied] = useState(false);
+  const t = checklistStrings(checklist);
 
   const isDistressed =
     detectedEmotion === "grieving_distressed" ||
@@ -58,13 +60,13 @@ export function ChecklistCard({
       `${checklist.workflow_title}${
         checklist.pathway_label ? ` (${checklist.pathway_label})` : ""
       }`,
-      `Progress: ${checklist.completed_count} / ${checklist.total_count} completed`,
+      t.progress(checklist.completed_count, checklist.total_count),
       ``,
       ...checklist.steps.map(
         (s, i) =>
           `${s.completed ? "[✓]" : "[ ]"} ${i + 1}. ${s.title}${
             s.deadline_badge ? ` (${s.deadline_badge})` : ""
-          }\n    Docs: ${s.required_docs.join(", ")}`
+          }\n    ${t.docs}: ${s.required_docs.join(", ")}`
       ),
     ].join("\n");
 
@@ -94,7 +96,7 @@ export function ChecklistCard({
             </div>
             {checklist.pathway_label && (
               <Badge variant="accent" className="w-fit">
-                Pathway: {checklist.pathway_label}
+                {t.pathway}: {checklist.pathway_label}
               </Badge>
             )}
           </div>
@@ -114,8 +116,8 @@ export function ChecklistCard({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close To-Do checklist"
-                title="Close To-Do checklist"
+                aria-label={t.close}
+                title={t.close}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -175,9 +177,7 @@ export function ChecklistCard({
                 type="button"
                 role="checkbox"
                 aria-checked={step.completed}
-                aria-label={`Mark ${step.title} as ${
-                  step.completed ? "incomplete" : "complete"
-                }`}
+                aria-label={t.markStep(step.title, !step.completed)}
                 onClick={() => onToggleStep(step.step_id)}
                 className="p-1.5 -m-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-lg"
               >
@@ -262,7 +262,7 @@ export function ChecklistCard({
       {/* Required Documents Summary */}
       <div className="rounded-xl bg-surface-container-low border border-outline-variant p-3 flex flex-col gap-1.5">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
-          Required Documents Summary
+          {t.requiredDocsSummary}
         </span>
         <p className="text-xs text-on-surface leading-relaxed">
           {uniqueDocs.join(" • ")}
@@ -279,12 +279,12 @@ export function ChecklistCard({
           {copied ? (
             <>
               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Copied for WhatsApp</span>
+              <span>{t.copied}</span>
             </>
           ) : (
             <>
               <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Share / Copy Checklist</span>
+              <span>{t.shareCopy}</span>
             </>
           )}
         </button>
@@ -292,8 +292,8 @@ export function ChecklistCard({
         <button
           type="button"
           onClick={() => window.print()}
-          aria-label="Print checklist"
-          title="Print checklist"
+          aria-label={t.print}
+          title={t.print}
           className="inline-flex items-center justify-center p-2 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container cursor-pointer"
         >
           <Printer className="w-4 h-4" aria-hidden="true" />
