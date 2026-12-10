@@ -29,10 +29,10 @@
         </div>
 
         <select id="host-lang" onchange="sendInit({ language: this.value })" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800">
-          <option value="en" selected>Lang: English</option>
+          <option value="en">Lang: English</option>
           <option value="si">Lang: සිංහල</option>
           <option value="ta">Lang: தமிழ்</option>
-          <option value="auto">Lang: Auto</option>
+          <option value="auto" selected>Lang: Auto</option>
         </select>
 
         <button type="button" onclick="openCivicPlugin('death_process')" class="px-3.5 py-1.5 rounded-full bg-blue-950 text-white text-xs font-semibold hover:bg-blue-700 transition-colors cursor-pointer">
@@ -106,7 +106,7 @@
     const badgeEl = document.getElementById("host-badge");
     let currentState = {
       theme: "light",
-      language: "en",
+      language: "auto",
       userToken: "superapp-sso-demo-token",
       initialDomain: "death_process",
     };

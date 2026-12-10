@@ -76,7 +76,7 @@ export const LankaCivicPlugin = forwardRef<
   {
     apiBaseUrl,
     theme = "light",
-    language: initialLanguage = "en",
+    language: initialLanguage = "auto",
     embedded = false,
     sidebarOpenDesktop = false,
     onOpenMobileDrawer,

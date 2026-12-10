@@ -25,7 +25,7 @@ import {
   KnowledgeSource,
   SyncStatusResponse,
 } from "@/types/api";
-import { civicClient } from "@/api/client";
+import { ADMIN_SESSION_EXPIRED_EVENT, civicClient } from "@/api/client";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -140,6 +140,16 @@ export function AdminPortal() {
       cancelled = true;
     };
   }, [token]);
+
+  // An admin call got 401 (token expired): the client already cleared the token, so the login
+  // screen is shown; explain why.
+  useEffect(() => {
+    const onExpired = () =>
+      setLoginError("Your admin session has expired. Please log in again.");
+    window.addEventListener(ADMIN_SESSION_EXPIRED_EVENT, onExpired);
+    return () =>
+      window.removeEventListener(ADMIN_SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
 
   const showToast = (msg: string) => {
     setToast(msg);

@@ -27,9 +27,62 @@ const DEFAULT_BASE_URL =
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
 
+const ADMIN_TOKEN_KEY = "lankacivic_admin_jwt";
+/** Fired (with ADMIN_AUTH_EVENT) when an admin call gets 401: the portal shows login again. */
+export const ADMIN_SESSION_EXPIRED_EVENT = "lankacivic-admin-expired";
+const ADMIN_AUTH_EVENT = "lankacivic-admin-auth";
+const ANON_USER_KEY = "lankacivic_anon_user_id";
+
 function getAdminToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem("lankacivic_admin_jwt");
+  return window.sessionStorage.getItem(ADMIN_TOKEN_KEY);
+}
+
+function clearExpiredAdminToken() {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  window.dispatchEvent(new Event(ADMIN_SESSION_EXPIRED_EVENT));
+  window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
+}
+
+/**
+ * Anonymous per-browser id so a visitor only lists their own conversations.
+ * Created once and kept in localStorage; clearing site data starts a fresh history.
+ */
+export function getAnonymousUserId(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    let id = window.localStorage.getItem(ANON_USER_KEY);
+    if (!id) {
+      id = `anon_${crypto.randomUUID()}`;
+      window.localStorage.setItem(ANON_USER_KEY, id);
+    }
+    return id;
+  } catch {
+    return undefined; // storage blocked (e.g. some private modes / sandboxed iframes)
+  }
+}
+
+/** Turn a FastAPI error body ({"detail": "..."} or a 422 list) into a readable message. */
+async function readErrorMessage(res: Response): Promise<string> {
+  const fallback = `Request failed (${res.status}${res.statusText ? ` ${res.statusText}` : ""})`;
+  const text = await res.text().catch(() => "");
+  if (!text) return fallback;
+  try {
+    const body = JSON.parse(text) as { detail?: unknown };
+    const detail = body?.detail;
+    if (typeof detail === "string" && detail.trim()) return detail;
+    if (Array.isArray(detail)) {
+      const msgs = detail
+        .map((d) => (d && typeof d === "object" && "msg" in d ? String(d.msg) : ""))
+        .filter(Boolean);
+      if (msgs.length) return msgs.join("; ");
+    }
+    return fallback;
+  } catch {
+    // Non-JSON (e.g. an HTML error page): keep it short.
+    return text.length <= 200 ? text : fallback;
+  }
 }
 
 export class CivicApiClient {
@@ -68,8 +121,11 @@ export class CivicApiClient {
     });
 
     if (!res.ok) {
-      const detail = await res.text().catch(() => res.statusText);
-      throw new Error(detail || `Request failed (${res.status})`);
+      if (requiresAdmin && res.status === 401) {
+        clearExpiredAdminToken();
+        throw new Error("Your admin session has expired. Please log in again.");
+      }
+      throw new Error(await readErrorMessage(res));
     }
     return (await res.json()) as T;
   }
@@ -80,14 +136,19 @@ export class CivicApiClient {
     if (this.useMock) return mockClient.createSession(req);
     return this.request<SessionCreateResponse>("/api/v1/plugin/sessions", {
       method: "POST",
-      body: JSON.stringify(req || {}),
+      body: JSON.stringify({ user_id: getAnonymousUserId(), ...req }),
     });
   }
 
-  async listSessions(userId?: string): Promise<ChatSessionSummary[]> {
+  /** Lists only this browser's conversations (the backend returns none without a user_id). */
+  async listSessions(
+    userId: string | undefined = getAnonymousUserId()
+  ): Promise<ChatSessionSummary[]> {
     if (this.useMock) return mockClient.listSessions();
-    const qs = userId ? `?user_id=${encodeURIComponent(userId)}` : "";
-    return this.request<ChatSessionSummary[]>(`/api/v1/plugin/sessions${qs}`);
+    if (!userId) return [];
+    return this.request<ChatSessionSummary[]>(
+      `/api/v1/plugin/sessions?user_id=${encodeURIComponent(userId)}`
+    );
   }
 
   async getSessionDetail(
@@ -169,26 +230,6 @@ export class CivicApiClient {
       method: "POST",
       body: form,
     });
-  }
-
-  openVoiceSocket(
-    onEvent: (event: {
-      type: "transcript" | "audio" | "response" | "ready" | "error";
-      payload: unknown;
-    }) => void
-  ): WebSocket | null {
-    if (this.useMock || typeof window === "undefined") return null;
-    const wsUrl = `${this.baseUrl.replace(/^http/, "ws")}/api/v1/plugin/voice`;
-    const ws = new WebSocket(wsUrl);
-    ws.onmessage = (evt) => {
-      try {
-        const parsed = JSON.parse(evt.data);
-        onEvent(parsed);
-      } catch {
-        // Ignore malformed frame
-      }
-    };
-    return ws;
   }
 
   async toggleChecklistStep(

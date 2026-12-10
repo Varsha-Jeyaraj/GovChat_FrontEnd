@@ -44,7 +44,7 @@ function PortalShell() {
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([]);
   const [sessionsLoading, setSessionsLoading] = useState<boolean>(true);
   const [activeSessionId, setActiveSessionId] = useState<string>("");
-  const [activeLanguage, setActiveLanguage] = useState<LanguageCode>("en");
+  const [activeLanguage, setActiveLanguage] = useState<LanguageCode>("auto");
   const pluginRef = useRef<LankaCivicPluginHandle>(null);
 
   const refreshSessions = useCallback(() => {
@@ -328,7 +328,7 @@ function PortalShell() {
       <SidebarInset>
         <LankaCivicPlugin
           ref={pluginRef}
-          language="en"
+          language="auto"
           sidebarOpenDesktop={open}
           onExpandDesktopSidebar={() => setOpen(true)}
           onOpenMobileDrawer={() => setOpenMobile(true)}
