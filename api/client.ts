@@ -7,6 +7,10 @@ import {
   ChatSessionDetailResponse,
   ChatSessionSummary,
   ChecklistState,
+  CitizenAuthResponse,
+  CitizenLoginRequest,
+  CitizenRegisterRequest,
+  CitizenUser,
   DocumentAnalyzeResponse,
   EvalMetricsResponse,
   FactChangelogEntry,
@@ -32,6 +36,49 @@ const ADMIN_TOKEN_KEY = "lankacivic_admin_jwt";
 export const ADMIN_SESSION_EXPIRED_EVENT = "lankacivic-admin-expired";
 const ADMIN_AUTH_EVENT = "lankacivic-admin-auth";
 const ANON_USER_KEY = "lankacivic_anon_user_id";
+
+const CITIZEN_TOKEN_KEY = "govcompass_citizen_jwt";
+const CITIZEN_USER_KEY = "govcompass_citizen_user";
+/** Fired whenever the signed-in citizen changes (sign in, sign out, session expiry). */
+export const CITIZEN_AUTH_EVENT = "govcompass-citizen-auth";
+
+function getCitizenToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(CITIZEN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Raw JSON of the signed-in citizen (stable string, for useSyncExternalStore), or null. */
+export function getStoredCitizenUserRaw(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(CITIZEN_TOKEN_KEY)
+      ? window.localStorage.getItem(CITIZEN_USER_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeCitizenAuth(res: CitizenAuthResponse) {
+  window.localStorage.setItem(CITIZEN_TOKEN_KEY, res.access_token);
+  window.localStorage.setItem(CITIZEN_USER_KEY, JSON.stringify(res.user));
+  window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
+}
+
+export function clearCitizenAuth() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(CITIZEN_TOKEN_KEY);
+    window.localStorage.removeItem(CITIZEN_USER_KEY);
+  } catch {
+    // storage blocked: nothing stored either
+  }
+  window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
+}
 
 function getAdminToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -110,9 +157,16 @@ export class CivicApiClient {
     if (!(init.body instanceof FormData) && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
+    // Citizen token only goes to public endpoints; admin calls carry the admin JWT instead.
+    const citizenToken =
+      !requiresAdmin && !path.startsWith("/api/v1/admin")
+        ? getCitizenToken()
+        : null;
     if (requiresAdmin) {
       const token = getAdminToken();
       if (token) headers.set("Authorization", `Bearer ${token}`);
+    } else if (citizenToken && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${citizenToken}`);
     }
 
     const res = await fetch(`${this.httpBaseUrl}${path}`, {
@@ -124,6 +178,10 @@ export class CivicApiClient {
       if (requiresAdmin && res.status === 401) {
         clearExpiredAdminToken();
         throw new Error("Your admin session has expired. Please log in again.");
+      }
+      if (citizenToken && res.status === 401) {
+        clearCitizenAuth();
+        throw new Error("Your session has expired. Please sign in again.");
       }
       throw new Error(await readErrorMessage(res));
     }
@@ -252,6 +310,52 @@ export class CivicApiClient {
   async getEvalMetrics(): Promise<EvalMetricsResponse> {
     if (this.useMock) return mockClient.getEvalMetrics();
     return this.request<EvalMetricsResponse>("/api/v1/plugin/eval/metrics");
+  }
+
+  // --- Citizen accounts ---
+  async citizenRegister(req: CitizenRegisterRequest): Promise<CitizenUser> {
+    const body = { anonymous_user_id: getAnonymousUserId(), ...req };
+    const res = this.useMock
+      ? await mockClient.citizenRegister(body)
+      : await this.request<CitizenAuthResponse>("/api/v1/auth/register", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+    storeCitizenAuth(res);
+    return res.user;
+  }
+
+  async citizenLogin(req: CitizenLoginRequest): Promise<CitizenUser> {
+    const body = { anonymous_user_id: getAnonymousUserId(), ...req };
+    const res = this.useMock
+      ? await mockClient.citizenLogin(body)
+      : await this.request<CitizenAuthResponse>("/api/v1/auth/login", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+    storeCitizenAuth(res);
+    return res.user;
+  }
+
+  /**
+   * Re-checks the stored token with the backend and refreshes the stored profile.
+   * An expired/invalid token signs the citizen out (request() clears it on 401).
+   */
+  async refreshCitizen(): Promise<CitizenUser | null> {
+    if (!getCitizenToken()) return null;
+    const raw = getStoredCitizenUserRaw();
+    if (this.useMock) return raw ? (JSON.parse(raw) as CitizenUser) : null;
+    const user = await this.request<CitizenUser>("/api/v1/auth/me");
+    const next = JSON.stringify(user);
+    if (next !== raw) {
+      window.localStorage.setItem(CITIZEN_USER_KEY, next);
+      window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
+    }
+    return user;
+  }
+
+  citizenLogout() {
+    clearCitizenAuth();
   }
 
   // --- Admin Endpoints ---

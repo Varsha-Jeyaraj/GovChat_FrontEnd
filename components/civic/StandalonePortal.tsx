@@ -44,18 +44,14 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ChatSessionSummary } from "@/types/api";
-import { civicClient } from "@/api/client";
+import { ChatSessionSummary, CitizenUser } from "@/types/api";
+import {
+  CITIZEN_AUTH_EVENT,
+  civicClient,
+  getStoredCitizenUserRaw,
+} from "@/api/client";
 import { BrandLogo } from "./BrandLogo";
 import { LankaCivicPlugin, LankaCivicPluginHandle } from "./PluginWidget";
-
-interface CitizenUser {
-  name: string;
-  email: string;
-}
-
-const CITIZEN_USER_KEY = "govcompass_citizen_user";
-const CITIZEN_AUTH_EVENT = "govcompass-citizen-auth";
 
 const CHAT_BUCKETS = [
   "Today",
@@ -95,7 +91,16 @@ function subscribeCitizenUser(cb: () => void) {
 }
 
 function getCitizenUserSnapshot(): string | null {
-  return window.sessionStorage.getItem(CITIZEN_USER_KEY);
+  return getStoredCitizenUserRaw();
+}
+
+function parseCitizenUser(raw: string | null): CitizenUser | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as CitizenUser;
+  } catch {
+    return null;
+  }
 }
 
 function getCitizenUserServerSnapshot(): string | null {
@@ -121,11 +126,13 @@ function PortalShell() {
     getCitizenUserSnapshot,
     getCitizenUserServerSnapshot
   );
-  const citizenUser: CitizenUser | null = rawUser
-    ? (JSON.parse(rawUser) as CitizenUser)
-    : null;
+  const citizenUser = parseCitizenUser(rawUser);
+  const citizenId = citizenUser?.id ?? null;
 
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "register">("signin");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const [loginName, setLoginName] = useState("");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -139,9 +146,15 @@ function PortalShell() {
       .finally(() => setSessionsLoading(false));
   }, []);
 
+  // Reload the history whenever the signed-in account changes (sign in, sign out, expiry).
   useEffect(() => {
     refreshSessions();
-  }, [refreshSessions]);
+  }, [refreshSessions, citizenId]);
+
+  // Re-validate a stored sign-in once on load; an expired token signs the user out.
+  useEffect(() => {
+    civicClient.refreshCitizen().catch(() => {});
+  }, []);
 
   const triggerNewChat = () => {
     pluginRef.current?.resetChat();
@@ -166,23 +179,60 @@ function PortalShell() {
     refreshSessions();
   };
 
-  const handleCitizenLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedName = loginName.trim() || "Citizen User";
-    const trimmedEmail = loginEmail.trim() || "citizen@govcompass.lk";
-    const user: CitizenUser = { name: trimmedName, email: trimmedEmail };
-    window.sessionStorage.setItem(CITIZEN_USER_KEY, JSON.stringify(user));
-    window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
-    setLoginModalOpen(false);
+  const resetLoginForm = () => {
     setLoginName("");
     setLoginEmail("");
     setLoginPassword("");
     setShowLoginPassword(false);
+    setAuthError(null);
+    setAuthSubmitting(false);
+  };
+
+  const openLoginModal = (mode: "signin" | "register" = "signin") => {
+    resetLoginForm();
+    setAuthMode(mode);
+    setLoginModalOpen(true);
+  };
+
+  const switchAuthMode = () => {
+    setAuthError(null);
+    setAuthMode((m) => (m === "signin" ? "register" : "signin"));
+  };
+
+  const handleCitizenLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (authSubmitting) return;
+    setAuthError(null);
+    setAuthSubmitting(true);
+    try {
+      const email = loginEmail.trim();
+      if (authMode === "register") {
+        if (loginPassword.length < 8) {
+          throw new Error("Password must be at least 8 characters.");
+        }
+        await civicClient.citizenRegister({
+          name: loginName.trim(),
+          email,
+          password: loginPassword,
+        });
+      } else {
+        await civicClient.citizenLogin({ email, password: loginPassword });
+      }
+      setLoginModalOpen(false);
+      resetLoginForm();
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : "Could not sign in. Please try again."
+      );
+      setAuthSubmitting(false);
+    }
   };
 
   const handleCitizenLogout = () => {
-    window.sessionStorage.removeItem(CITIZEN_USER_KEY);
-    window.dispatchEvent(new Event(CITIZEN_AUTH_EVENT));
+    civicClient.citizenLogout();
+    // The open conversation belongs to the account now: start a fresh anonymous chat.
+    pluginRef.current?.resetChat();
+    setActiveSessionId("");
   };
 
   const nonEmptySessions = sessions.filter((s) => s.message_count > 0);
@@ -414,7 +464,7 @@ function PortalShell() {
               <TooltipPrimitive.Trigger asChild>
                 <button
                   type="button"
-                  onClick={() => setLoginModalOpen(true)}
+                  onClick={() => openLoginModal("signin")}
                   aria-label="Login"
                   className="w-full flex items-center gap-2.5 p-2 rounded-xl bg-surface-container-low hover:bg-primary-container/60 border border-outline-variant text-left transition-colors cursor-pointer group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent"
                 >
@@ -470,31 +520,49 @@ function PortalShell() {
           <DialogHeader>
             <div className="flex items-center gap-2.5 mb-1">
               <BrandLogo size="sm" />
-              <DialogTitle>Sign in to GovCompass LK</DialogTitle>
+              <DialogTitle>
+                {authMode === "signin"
+                  ? "Sign in to GovCompass LK"
+                  : "Create your GovCompass LK account"}
+              </DialogTitle>
             </div>
             <DialogDescription>
-              Sign in to personalize and keep track of your public service
-              inquiries.
+              {authMode === "signin"
+                ? "Sign in to keep track of your public service inquiries on any device."
+                : "Your conversations in this browser will be saved to your new account."}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCitizenLogin} className="flex flex-col gap-3.5 mt-2">
-            <label className="flex flex-col gap-1.5 text-xs">
-              <span className="font-semibold text-on-surface">Full Name</span>
-              <Input
-                type="text"
-                required
-                placeholder="e.g. Nimali Perera"
-                value={loginName}
-                onChange={(e) => setLoginName(e.target.value)}
-              />
-            </label>
+            {authError && (
+              <p
+                role="alert"
+                className="px-3 py-2 rounded-lg bg-error-container text-on-error-container text-xs font-medium"
+              >
+                {authError}
+              </p>
+            )}
+
+            {authMode === "register" && (
+              <label className="flex flex-col gap-1.5 text-xs">
+                <span className="font-semibold text-on-surface">Full Name</span>
+                <Input
+                  type="text"
+                  required
+                  autoComplete="name"
+                  placeholder="e.g. Nimali Perera"
+                  value={loginName}
+                  onChange={(e) => setLoginName(e.target.value)}
+                />
+              </label>
+            )}
 
             <label className="flex flex-col gap-1.5 text-xs">
               <span className="font-semibold text-on-surface">Email</span>
               <Input
                 type="email"
                 required
+                autoComplete="email"
                 placeholder="e.g. nimali@example.lk"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
@@ -507,7 +575,15 @@ function PortalShell() {
                 <Input
                   type={showLoginPassword ? "text" : "password"}
                   required
-                  placeholder="Enter your password"
+                  minLength={authMode === "register" ? 8 : undefined}
+                  autoComplete={
+                    authMode === "register" ? "new-password" : "current-password"
+                  }
+                  placeholder={
+                    authMode === "register"
+                      ? "At least 8 characters"
+                      : "Enter your password"
+                  }
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   className="pr-10"
@@ -530,15 +606,34 @@ function PortalShell() {
               </div>
             </label>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <Button
+            <div className="flex items-center justify-between gap-2 pt-2">
+              <button
                 type="button"
-                variant="outline"
-                onClick={() => setLoginModalOpen(false)}
+                onClick={switchAuthMode}
+                className="text-xs font-semibold text-primary hover:underline cursor-pointer"
               >
-                Cancel
-              </Button>
-              <Button type="submit">Login</Button>
+                {authMode === "signin"
+                  ? "New here? Create an account"
+                  : "Have an account? Sign in"}
+              </button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setLoginModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={authSubmitting}>
+                  {authSubmitting
+                    ? authMode === "signin"
+                      ? "Signing in..."
+                      : "Creating account..."
+                    : authMode === "signin"
+                      ? "Sign in"
+                      : "Create account"}
+                </Button>
+              </div>
             </div>
           </form>
         </DialogContent>

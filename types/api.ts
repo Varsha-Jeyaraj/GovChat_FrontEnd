@@ -160,6 +160,30 @@ export interface AdminLoginResponse {
   expires_in: number;
 }
 
+export interface CitizenUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface CitizenLoginRequest {
+  email: string;
+  password: string;
+  /** Anonymous per-browser id: conversations started before signing in move into the account. */
+  anonymous_user_id?: string;
+}
+
+export interface CitizenRegisterRequest extends CitizenLoginRequest {
+  name: string;
+}
+
+export interface CitizenAuthResponse {
+  access_token: string;
+  token_type: "bearer";
+  expires_in: number;
+  user: CitizenUser;
+}
+
 export interface AddUrlSourceRequest {
   url: string;
   title: string;

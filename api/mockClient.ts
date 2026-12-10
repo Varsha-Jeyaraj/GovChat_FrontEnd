@@ -9,6 +9,10 @@ import {
   ChatSessionSummary,
   ChecklistState,
   ChecklistStep,
+  CitizenAuthResponse,
+  CitizenLoginRequest,
+  CitizenRegisterRequest,
+  CitizenUser,
   Citation,
   DocumentAnalyzeResponse,
   EvalMetricsResponse,
@@ -24,6 +28,9 @@ import {
 } from "@/types/api";
 
 const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
+
+/** In-memory demo accounts (mock mode only; reset on page reload). */
+const mockCitizens = new Map<string, { user: CitizenUser; password: string }>();
 
 const CITATIONS: Record<string, Citation> = {
   rgdHomeCircular: {
@@ -1021,6 +1028,29 @@ export const mockClient = {
   },
 
   // --- Admin Portal Mock Endpoints ---
+  async citizenRegister(req: CitizenRegisterRequest): Promise<CitizenAuthResponse> {
+    await delay(300);
+    const email = req.email.trim().toLowerCase();
+    if (mockCitizens.has(email)) {
+      throw new Error("An account with this email already exists. Please sign in instead.");
+    }
+    if (req.password.length < 8) {
+      throw new Error("Password must be at least 8 characters.");
+    }
+    const user: CitizenUser = { id: `cit_mock_${Date.now()}`, name: req.name.trim(), email };
+    mockCitizens.set(email, { user, password: req.password });
+    return { access_token: `mock-jwt-citizen-${user.id}`, token_type: "bearer", expires_in: 604800, user };
+  },
+
+  async citizenLogin(req: CitizenLoginRequest): Promise<CitizenAuthResponse> {
+    await delay(300);
+    const rec = mockCitizens.get(req.email.trim().toLowerCase());
+    if (!rec || rec.password !== req.password) {
+      throw new Error("Incorrect email or password.");
+    }
+    return { access_token: `mock-jwt-citizen-${rec.user.id}`, token_type: "bearer", expires_in: 604800, user: rec.user };
+  },
+
   async adminLogin(req: AdminLoginRequest): Promise<AdminLoginResponse> {
     await delay(300);
     if (!req.email.includes("@") || req.password.length < 4) {
