@@ -468,7 +468,7 @@ function PortalShell() {
       <SidebarInset>
         <LankaCivicPlugin
           ref={pluginRef}
-          language="en"
+          language="auto"
           sidebarOpenDesktop={open}
           onExpandDesktopSidebar={() => setOpen(true)}
           onOpenMobileDrawer={() => setOpenMobile(true)}

@@ -160,8 +160,8 @@ const STARTER_PROMPTS_BY_LANG: Record<
   ],
   auto: [
     {
-      badge: "Home Death • SinGlish",
-      text: "thaththa nathi una, grama sevaka lagata yanna onada?",
+      badge: "Home Death • RGD",
+      text: "My father passed away at home. Do I need to go to the Grama Niladhari?",
     },
     {
       badge: "Hospital Death • Form B33",

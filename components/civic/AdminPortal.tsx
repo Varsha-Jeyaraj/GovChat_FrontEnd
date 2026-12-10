@@ -81,8 +81,8 @@ export function AdminPortal() {
     getAdminTokenSnapshot,
     getAdminTokenServerSnapshot
   );
-  const [email, setEmail] = useState("admin@lankacivic.lk");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -93,29 +93,23 @@ export function AdminPortal() {
   const [changelog, setChangelog] = useState<FactChangelogEntry[]>([]);
 
   // Ingest URL state
-  const [urlInput, setUrlInput] = useState(
-    "https://www.immigration.gov.lk/passport-renewal"
-  );
-  const [urlTitle, setUrlTitle] = useState("Passport Renewal & One-Day Service");
-  const [urlDepartment, setUrlDepartment] = useState(
-    "Department of Immigration and Emigration"
-  );
-  const [domainChoice, setDomainChoice] = useState("passport");
+  const [urlInput, setUrlInput] = useState("");
+  const [urlTitle, setUrlTitle] = useState("");
+  const [urlDepartment, setUrlDepartment] = useState("");
+  const [domainChoice, setDomainChoice] = useState("general");
   const [customDomain, setCustomDomain] = useState("");
   const [urlLang, setUrlLang] = useState<"en" | "si" | "ta">("en");
   const [urlDocType, setUrlDocType] = useState<"html" | "pdf">("html");
-  const [urlEffectiveFrom, setUrlEffectiveFrom] = useState("2026-12-09");
+  const [urlEffectiveFrom, setUrlEffectiveFrom] = useState("");
   const [isCrawling, setIsCrawling] = useState(false);
 
   // Upload Doc state
   const [docFile, setDocFile] = useState<File | null>(null);
   const [docTitle, setDocTitle] = useState("");
-  const [docDepartment, setDocDepartment] = useState(
-    "Government of Sri Lanka"
-  );
-  const [docDomain, setDocDomain] = useState("death_process");
+  const [docDepartment, setDocDepartment] = useState("");
+  const [docDomain, setDocDomain] = useState("general");
   const [docLang, setDocLang] = useState<"en" | "si" | "ta">("en");
-  const [effectiveFrom, setEffectiveFrom] = useState("2026-12-09");
+  const [effectiveFrom, setEffectiveFrom] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
   const [toast, setToast] = useState<string | null>(null);
@@ -210,6 +204,9 @@ export function AdminPortal() {
       showToast(`Indexed "${created.title}" under domain "${created.domain}"`);
       setUrlInput("");
       setUrlTitle("");
+      setUrlDepartment("");
+      setCustomDomain("");
+      setUrlEffectiveFrom("");
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to add URL");
     } finally {
@@ -236,6 +233,8 @@ export function AdminPortal() {
       showToast(`Uploaded & indexed "${created.title}"`);
       setDocFile(null);
       setDocTitle("");
+      setDocDepartment("");
+      setEffectiveFrom("");
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to upload document");
     } finally {
@@ -311,6 +310,8 @@ export function AdminPortal() {
               <Input
                 type="email"
                 required
+                autoComplete="email"
+                placeholder="admin@example.lk"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -322,6 +323,8 @@ export function AdminPortal() {
                 <Input
                   type={showPassword ? "text" : "password"}
                   required
+                  autoComplete="current-password"
+                  placeholder="Enter admin password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pr-10"
@@ -362,9 +365,6 @@ export function AdminPortal() {
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Back to Citizen Assistant</span>
             </Link>
-            <span className="font-mono text-on-surface-variant">
-              admin@lankacivic.lk
-            </span>
           </div>
         </div>
       </div>
@@ -398,10 +398,12 @@ export function AdminPortal() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Badge variant="success" className="hidden md:inline-flex">
-            <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Auto-Sync: Mon–Fri 02:00 LKT (Weekends Skipped)</span>
-          </Badge>
+          {syncStatus?.schedule && (
+            <Badge variant="success" className="hidden md:inline-flex">
+              <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Auto-Sync: {syncStatus.schedule}</span>
+            </Badge>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -535,7 +537,7 @@ export function AdminPortal() {
                   <Input
                     value={urlDepartment}
                     onChange={(e) => setUrlDepartment(e.target.value)}
-                    placeholder="Government of Sri Lanka"
+                    placeholder="e.g., Department of Immigration"
                   />
                 </label>
               </div>
@@ -688,7 +690,7 @@ export function AdminPortal() {
                   <Input
                     value={docDepartment}
                     onChange={(e) => setDocDepartment(e.target.value)}
-                    placeholder="Government of Sri Lanka"
+                    placeholder="e.g., Registrar General's Department"
                   />
                 </label>
               </div>
