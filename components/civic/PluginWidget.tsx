@@ -18,7 +18,6 @@ import {
   DocumentAnalyzeResponse,
   EmotionType,
   LanguageCode,
-  VoiceTurnResponse,
 } from "@/types/api";
 import { CivicApiClient, civicClient } from "@/api/client";
 import {
@@ -266,7 +265,11 @@ export const LankaCivicPlugin = forwardRef<
     }
   };
 
-  const handleSendMessage = async (text: string) => {
+  const handleSendMessage = async (
+    text: string,
+    options: { viaVoice?: boolean } = {}
+  ) => {
+    const viaVoice = Boolean(options.viaVoice);
     const trimmed = text.trim();
     if (!trimmed || isGenerating) return;
 
@@ -279,10 +282,12 @@ export const LankaCivicPlugin = forwardRef<
     setIsGenerating(true);
 
     try {
+      // Voice questions get a spoken Sri Lankan-accent answer in the same round trip.
       const res: ChatResponse = await client.sendChat({
         session_id: sessionId,
         message: trimmed,
         language,
+        ...(viaVoice ? { channel: "voice" as const, tts: true } : {}),
       });
 
       setDetectedEmotion(res.detected_emotion);
@@ -294,6 +299,7 @@ export const LankaCivicPlugin = forwardRef<
           id: `a-${crypto.randomUUID()}`,
           role: "assistant",
           response: res,
+          autoPlay: viaVoice,
         },
       ]);
       onSessionActivity?.(sessionId);
@@ -468,32 +474,24 @@ export const LankaCivicPlugin = forwardRef<
     }
   };
 
-  const handleVoiceTurnComplete = (
-    transcript: string,
-    result: VoiceTurnResponse
-  ) => {
-    setDetectedEmotion(result.chat_response.detected_emotion);
-    applyChecklistUpdate(
-      result.chat_response.checklist_state,
-      result.chat_response.newly_struck_items,
-      true
-    );
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `u-v-${crypto.randomUUID()}`,
-        role: "user",
-        userText: transcript,
-      },
-      {
-        id: `a-v-${crypto.randomUUID()}`,
-        role: "assistant",
-        response: result.chat_response,
-      },
-    ]);
-    onSessionActivity?.(sessionId);
+  const handleTranscribeVoice = async (
+    audio: Blob,
+    lang: LanguageCode
+  ): Promise<string> => {
+    const res = await client.transcribeVoice(audio, lang);
+    return res.transcript;
   };
+
+  const handleSendVoiceTranscript = (transcript: string) => {
+    void handleSendMessage(transcript, { viaVoice: true });
+  };
+
+  const handleRequestSpeech = (res: ChatResponse) =>
+    client.synthesizeSpeech({
+      text: res.answer_markdown,
+      language: res.detected_language,
+      emotion: res.detected_emotion,
+    });
 
   const handleToggleChecklistStep = async (stepId: string) => {
     if (!checklist) return;
@@ -567,7 +565,6 @@ export const LankaCivicPlugin = forwardRef<
           )}
         >
           <ChatPane
-            sessionId={sessionId}
             language={language}
             messages={messages}
             isGenerating={isGenerating}
@@ -576,7 +573,9 @@ export const LankaCivicPlugin = forwardRef<
             lastAnalyzedDoc={lastAnalyzedDoc}
             onSendMessage={handleSendMessage}
             onUploadFile={handleUploadFile}
-            onVoiceTurnComplete={handleVoiceTurnComplete}
+            onTranscribeVoice={handleTranscribeVoice}
+            onSendVoiceTranscript={handleSendVoiceTranscript}
+            onRequestSpeech={handleRequestSpeech}
             onSelectCitation={setActiveCitation}
           />
         </div>

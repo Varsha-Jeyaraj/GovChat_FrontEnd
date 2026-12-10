@@ -88,6 +88,8 @@ export interface ChatRequest {
   language: LanguageCode;
   as_of_date?: string;
   tts?: boolean;
+  /** "voice" when the message is a confirmed voice transcript. */
+  channel?: "chat" | "voice";
 }
 
 export interface ChatResponse {
@@ -112,12 +114,25 @@ export interface ChecklistToggleRequest {
 
 export interface VoiceTurnResponse {
   transcript: string;
-  voice_style_hint?: {
-    rate?: number;
-    tone?: string;
-    [key: string]: unknown;
-  };
+  /** Natural-language pacing hint, e.g. "Speak softly, warmly, ..." */
+  voice_style_hint?: string;
   chat_response: ChatResponse;
+}
+
+export interface VoiceTranscribeResponse {
+  transcript: string;
+  language: LanguageCode;
+}
+
+export interface SpeechRequest {
+  text: string;
+  language: "en" | "si" | "ta";
+  emotion?: EmotionType;
+}
+
+export interface SpeechResponse {
+  audio_base64?: string | null;
+  mime_type?: string | null;
 }
 
 export interface DocumentAnalyzeResponse {

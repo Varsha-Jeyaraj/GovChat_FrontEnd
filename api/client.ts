@@ -14,7 +14,10 @@ import {
   LanguageCode,
   SessionCreateRequest,
   SessionCreateResponse,
+  SpeechRequest,
+  SpeechResponse,
   SyncStatusResponse,
+  VoiceTranscribeResponse,
   VoiceTurnResponse,
 } from "@/types/api";
 import { mockClient } from "./mockClient";
@@ -124,6 +127,30 @@ export class CivicApiClient {
       "/api/v1/plugin/documents/analyze",
       { method: "POST", body: form }
     );
+  }
+
+  /** Transcribe only; the confirmed transcript is then sent once via sendChat. */
+  async transcribeVoice(
+    audioBlob: Blob,
+    language: LanguageCode
+  ): Promise<VoiceTranscribeResponse> {
+    if (this.useMock) return mockClient.transcribeVoice(audioBlob, language);
+    const form = new FormData();
+    form.append("language", language);
+    form.append("audio", audioBlob, "voice-turn.webm");
+    return this.request<VoiceTranscribeResponse>(
+      "/api/v1/plugin/voice/transcribe",
+      { method: "POST", body: form }
+    );
+  }
+
+  /** Sri Lankan-accent speech for any answer (Gemini Live, Gemini-TTS fallback). */
+  async synthesizeSpeech(req: SpeechRequest): Promise<SpeechResponse> {
+    if (this.useMock) return mockClient.synthesizeSpeech();
+    return this.request<SpeechResponse>("/api/v1/plugin/speech", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
   }
 
   async sendVoiceTurn(

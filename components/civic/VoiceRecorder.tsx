@@ -11,47 +11,66 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { LanguageCode, VoiceTurnResponse } from "@/types/api";
-import { civicClient } from "@/api/client";
+import { LanguageCode } from "@/types/api";
 import { cn } from "@/lib/utils";
 
 interface VoiceRecorderProps {
-  sessionId: string;
   language: LanguageCode;
   disabled?: boolean;
-  onVoiceTurnComplete: (transcript: string, result: VoiceTurnResponse) => void;
-  onSendEditedTranscript: (transcript: string) => void;
+  /** Transcribe only (no answer is generated or saved until the user confirms). */
+  onTranscribe: (audio: Blob, language: LanguageCode) => Promise<string>;
+  /** Send the confirmed (possibly edited) transcript once, as a voice turn. */
+  onSendTranscript: (transcript: string) => void;
 }
 
 type VoiceStage = "idle" | "recording" | "transcribing" | "confirm_transcript";
 
 export function VoiceRecorder({
-  sessionId,
   language,
   disabled = false,
-  onVoiceTurnComplete,
-  onSendEditedTranscript,
+  onTranscribe,
+  onSendTranscript,
 }: VoiceRecorderProps) {
   const [stage, setStage] = useState<VoiceStage>("idle");
   const [seconds, setSeconds] = useState(0);
   const [micError, setMicError] = useState<string | null>(null);
   const [editableTranscript, setEditableTranscript] = useState("");
-  const [originalTranscript, setOriginalTranscript] = useState("");
-  const [pendingVoiceResult, setPendingVoiceResult] =
-    useState<VoiceTurnResponse | null>(null);
+  const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
       streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      previewAudioRef.current?.pause();
     };
   }, []);
+
+  // Release the previous recording's object URL whenever it is replaced or cleared.
+  useEffect(() => {
+    return () => {
+      if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+    };
+  }, [recordingUrl]);
+
+  const stopPreview = () => {
+    previewAudioRef.current?.pause();
+    previewAudioRef.current = null;
+    setIsPlayingPreview(false);
+  };
+
+  const resetTranscript = () => {
+    stopPreview();
+    setStage("idle");
+    setEditableTranscript("");
+    setRecordingUrl(null);
+  };
 
   const stopTimer = () => {
     if (timerRef.current) {
@@ -62,7 +81,8 @@ export function VoiceRecorder({
 
   const startRecording = async () => {
     setMicError(null);
-    setPendingVoiceResult(null);
+    stopPreview();
+    setRecordingUrl(null);
 
     if (
       typeof navigator === "undefined" ||
@@ -75,7 +95,6 @@ export function VoiceRecorder({
       setMicError(
         "Microphone unavailable in this browser. Using editable voice transcript preview."
       );
-      setOriginalTranscript("");
       setEditableTranscript(sample);
       setStage("confirm_transcript");
       return;
@@ -91,17 +110,14 @@ export function VoiceRecorder({
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        setRecordingUrl(URL.createObjectURL(blob));
         setStage("transcribing");
         try {
-          const turn = await civicClient.sendVoiceTurn(
-            sessionId,
-            blob,
-            language
-          );
-          setPendingVoiceResult(turn);
-          setOriginalTranscript(turn.transcript);
-          setEditableTranscript(turn.transcript);
+          const transcript = await onTranscribe(blob, language);
+          setEditableTranscript(transcript);
           setStage("confirm_transcript");
         } catch {
           setMicError("Could not transcribe audio. Please type your question.");
@@ -120,7 +136,6 @@ export function VoiceRecorder({
       setMicError(
         "Microphone permission denied — you can edit this voice sample or type directly."
       );
-      setOriginalTranscript("");
       setEditableTranscript("thaththa nathi una, grama sevaka lagata yanna onada?");
       setStage("confirm_transcript");
     }
@@ -141,35 +156,23 @@ export function VoiceRecorder({
   const confirmAndSend = () => {
     const text = editableTranscript.trim();
     if (!text) return;
-
-    if (pendingVoiceResult && text === originalTranscript.trim()) {
-      onVoiceTurnComplete(text, pendingVoiceResult);
-    } else {
-      onSendEditedTranscript(text);
-    }
-
-    setStage("idle");
-    setPendingVoiceResult(null);
-    setOriginalTranscript("");
-    setEditableTranscript("");
+    onSendTranscript(text);
+    resetTranscript();
   };
 
-  const playTranscriptAudio = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  // Replay the citizen's own recording so they can compare it with the transcript.
+  const playRecording = () => {
     if (isPlayingPreview) {
-      window.speechSynthesis.cancel();
-      setIsPlayingPreview(false);
+      stopPreview();
       return;
     }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(editableTranscript);
-    u.lang =
-      language === "si" ? "si-LK" : language === "ta" ? "ta-LK" : "en-US";
-    u.rate = 0.92;
-    u.onend = () => setIsPlayingPreview(false);
-    u.onerror = () => setIsPlayingPreview(false);
+    if (!recordingUrl) return;
+    const audio = new Audio(recordingUrl);
+    previewAudioRef.current = audio;
+    audio.onended = () => setIsPlayingPreview(false);
+    audio.onerror = () => setIsPlayingPreview(false);
     setIsPlayingPreview(true);
-    window.speechSynthesis.speak(u);
+    audio.play().catch(() => setIsPlayingPreview(false));
   };
 
   const formattedTime = `0:${String(seconds).padStart(2, "0")}`;
@@ -188,11 +191,7 @@ export function VoiceRecorder({
             </span>
             <button
               type="button"
-              onClick={() => {
-                setStage("idle");
-                setPendingVoiceResult(null);
-                setEditableTranscript("");
-              }}
+              onClick={resetTranscript}
               aria-label="Discard transcript"
               className="text-on-surface-variant hover:text-on-surface cursor-pointer"
             >
@@ -210,10 +209,11 @@ export function VoiceRecorder({
               className="flex-1 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-[16px] sm:text-xs text-on-surface focus:border-secondary focus:outline-none"
             />
             <div className="flex items-center gap-1.5 shrink-0">
+              {recordingUrl && (
               <button
                 type="button"
-                onClick={playTranscriptAudio}
-                title={isPlayingPreview ? "Stop audio" : "Replay"}
+                onClick={playRecording}
+                title={isPlayingPreview ? "Stop audio" : "Replay your recording"}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container cursor-pointer"
               >
                 {isPlayingPreview ? (
@@ -223,6 +223,7 @@ export function VoiceRecorder({
                 )}
                 <span>{isPlayingPreview ? "Stop" : "Replay"}</span>
               </button>
+              )}
               <button
                 type="button"
                 onClick={confirmAndSend}

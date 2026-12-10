@@ -17,7 +17,9 @@ import {
   LanguageCode,
   SessionCreateRequest,
   SessionCreateResponse,
+  SpeechResponse,
   SyncStatusResponse,
+  VoiceTranscribeResponse,
   VoiceTurnResponse,
 } from "@/types/api";
 
@@ -942,9 +944,30 @@ export const mockClient = {
     });
     return {
       transcript,
-      voice_style_hint: { rate: 0.85, tone: "gentle_slow" },
+      voice_style_hint:
+        "Speak softly, warmly, and at a slow, gentle, unhurried pace suitable for a grieving citizen.",
       chat_response,
     };
+  },
+
+  async transcribeVoice(
+    _audioBlob: Blob,
+    language: LanguageCode
+  ): Promise<VoiceTranscribeResponse> {
+    await delay(450);
+    const transcript =
+      language === "si"
+        ? "තාත්තා නිවසේදී නැති වුණා, ග්‍රාම නිලධාරී ළඟට යන්න ඕනෑද?"
+        : language === "ta"
+        ? "அப்பா வீட்டில் இறந்துவிட்டார், கிராம அலுவலரிடம் செல்ல வேண்டுமா?"
+        : "thaththa nathi una, grama sevaka lagata yanna onada?";
+    return { transcript, language };
+  },
+
+  async synthesizeSpeech(): Promise<SpeechResponse> {
+    // No server voice in mock mode: the chat pane falls back to the browser's speech synthesis.
+    await delay(100);
+    return { audio_base64: null, mime_type: null };
   },
 
   async toggleChecklistStep(

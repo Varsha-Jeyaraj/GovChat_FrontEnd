@@ -23,7 +23,7 @@ import {
   DocumentAnalyzeResponse,
   EmotionType,
   LanguageCode,
-  VoiceTurnResponse,
+  SpeechResponse,
 } from "@/types/api";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -37,10 +37,16 @@ export interface PluginMessageItem {
   userText?: string;
   docAnalysis?: DocumentAnalyzeResponse;
   response?: ChatResponse;
+  /** Play this answer's audio as soon as it arrives (answers to voice questions). */
+  autoPlay?: boolean;
+}
+
+/** Gemini Live returns WAV, the Gemini-TTS fallback returns MP3: label the data URL correctly. */
+function audioMimeFromBase64(b64: string): string {
+  return b64.startsWith("UklGR") ? "audio/wav" : "audio/mpeg";
 }
 
 interface ChatPaneProps {
-  sessionId: string;
   language: LanguageCode;
   messages: PluginMessageItem[];
   isGenerating: boolean;
@@ -49,7 +55,9 @@ interface ChatPaneProps {
   lastAnalyzedDoc?: DocumentAnalyzeResponse | null;
   onSendMessage: (text: string) => void;
   onUploadFile: (file: File) => Promise<void>;
-  onVoiceTurnComplete: (transcript: string, result: VoiceTurnResponse) => void;
+  onTranscribeVoice: (audio: Blob, language: LanguageCode) => Promise<string>;
+  onSendVoiceTranscript: (transcript: string) => void;
+  onRequestSpeech: (res: ChatResponse) => Promise<SpeechResponse>;
   onSelectCitation: (citation: Citation) => void;
 }
 
@@ -249,7 +257,6 @@ function ChatGptThinkingIndicator({ language }: { language: LanguageCode }) {
 }
 
 export function ChatPane({
-  sessionId,
   language,
   messages,
   isGenerating,
@@ -258,12 +265,21 @@ export function ChatPane({
   lastAnalyzedDoc,
   onSendMessage,
   onUploadFile,
-  onVoiceTurnComplete,
+  onTranscribeVoice,
+  onSendVoiceTranscript,
+  onRequestSpeech,
   onSelectCitation,
 }: ChatPaneProps) {
   const [inputValue, setInputValue] = useState("");
   const [textareaHeight, setTextareaHeight] = useState<number>(36);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
+  const [loadingSpeechMsgId, setLoadingSpeechMsgId] = useState<string | null>(
+    null
+  );
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speechRequestRef = useRef(0);
+  const speechCacheRef = useRef(new Map<string, string>());
+  const autoPlayedRef = useRef(new Set<string>());
   const endRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -287,6 +303,7 @@ export function ChatPane({
 
   useEffect(() => {
     return () => {
+      audioRef.current?.pause();
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -309,25 +326,36 @@ export function ChatPane({
     setInputValue("");
   };
 
-  const handleSpeak = (msgId: string, res: ChatResponse) => {
-    if (speakingMsgId === msgId) {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+  /** Stop whatever is playing (server audio or browser speech) and cancel pending fetches. */
+  const stopSpeaking = () => {
+    speechRequestRef.current += 1;
+    audioRef.current?.pause();
+    audioRef.current = null;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingMsgId(null);
+    setLoadingSpeechMsgId(null);
+  };
+
+  const playServerAudio = (msgId: string, b64: string) => {
+    const audio = new Audio(`data:${audioMimeFromBase64(b64)};base64,${b64}`);
+    audioRef.current = audio;
+    const finish = () => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+        setSpeakingMsgId(null);
       }
-      setSpeakingMsgId(null);
-      return;
-    }
+    };
+    audio.onended = finish;
+    audio.onerror = finish;
+    setSpeakingMsgId(msgId);
+    audio.play().catch(finish);
+  };
 
-    if (res.audio_base64) {
-      const audio = new Audio(`data:audio/mp3;base64,${res.audio_base64}`);
-      setSpeakingMsgId(msgId);
-      audio.onended = () => setSpeakingMsgId(null);
-      audio.play().catch(() => setSpeakingMsgId(null));
-      return;
-    }
-
+  // Last resort when the server has no voice available (e.g. mock mode).
+  const speakWithBrowser = (msgId: string, res: ChatResponse) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
     const plain = res.answer_markdown.replace(/[#*`>_|\-]/g, " ");
     const utterance = new SpeechSynthesisUtterance(plain);
     utterance.lang =
@@ -343,6 +371,52 @@ export function ChatPane({
     setSpeakingMsgId(msgId);
     window.speechSynthesis.speak(utterance);
   };
+
+  const handleSpeak = async (msgId: string, res: ChatResponse) => {
+    const wasActive =
+      speakingMsgId === msgId || loadingSpeechMsgId === msgId;
+    stopSpeaking();
+    if (wasActive) return;
+
+    let b64 = res.audio_base64 || speechCacheRef.current.get(msgId);
+    if (!b64) {
+      const requestId = speechRequestRef.current;
+      setLoadingSpeechMsgId(msgId);
+      try {
+        const speech = await onRequestSpeech(res);
+        b64 = speech.audio_base64 || undefined;
+      } catch {
+        b64 = undefined;
+      }
+      // The user stopped or picked another answer while this was loading.
+      if (requestId !== speechRequestRef.current) return;
+      setLoadingSpeechMsgId(null);
+      if (b64) speechCacheRef.current.set(msgId, b64);
+    }
+
+    if (b64) {
+      playServerAudio(msgId, b64);
+    } else {
+      speakWithBrowser(msgId, res);
+    }
+  };
+
+  // Answers to voice questions are spoken automatically, once.
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (
+      !last ||
+      last.role !== "assistant" ||
+      !last.autoPlay ||
+      !last.response ||
+      autoPlayedRef.current.has(last.id)
+    ) {
+      return;
+    }
+    autoPlayedRef.current.add(last.id);
+    void handleSpeak(last.id, last.response);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -487,6 +561,7 @@ export function ChatPane({
             const res = msg.response;
             if (!res) return null;
             const isSpeaking = speakingMsgId === msg.id;
+            const isLoadingSpeech = loadingSpeechMsgId === msg.id;
 
             return (
               <motion.div
@@ -531,15 +606,21 @@ export function ChatPane({
 
                     <button
                       type="button"
-                      onClick={() => handleSpeak(msg.id, res)}
+                      onClick={() => void handleSpeak(msg.id, res)}
+                      aria-busy={isLoadingSpeech}
                       className={cn(
                         "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors",
-                        isSpeaking
+                        isSpeaking || isLoadingSpeech
                           ? "bg-primary text-on-primary"
                           : "bg-surface-container text-on-surface hover:bg-primary-container"
                       )}
                     >
-                      {isSpeaking ? (
+                      {isLoadingSpeech ? (
+                        <>
+                          <Square className="w-3 h-3 fill-current" aria-hidden="true" />
+                          <span>Preparing audio…</span>
+                        </>
+                      ) : isSpeaking ? (
                         <>
                           <Square className="w-3 h-3 fill-current" aria-hidden="true" />
                           <span>Stop Audio</span>
@@ -723,11 +804,10 @@ export function ChatPane({
                 onUploadFile={onUploadFile}
               />
               <VoiceRecorder
-                sessionId={sessionId}
                 language={language}
                 disabled={isGenerating}
-                onVoiceTurnComplete={onVoiceTurnComplete}
-                onSendEditedTranscript={onSendMessage}
+                onTranscribe={onTranscribeVoice}
+                onSendTranscript={onSendVoiceTranscript}
               />
             </div>
 
