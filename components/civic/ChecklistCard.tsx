@@ -66,7 +66,11 @@ export function ChecklistCard({
         (s, i) =>
           `${s.completed ? "[✓]" : "[ ]"} ${i + 1}. ${s.title}${
             s.deadline_badge ? ` (${s.deadline_badge})` : ""
-          }\n    ${t.docs}: ${s.required_docs.join(", ")}`
+          }${
+            s.required_docs.length > 0
+              ? `\n    ${t.docs}: ${s.required_docs.join(", ")}`
+              : ""
+          }`
       ),
     ].join("\n");
 
@@ -260,6 +264,7 @@ export function ChecklistCard({
       </div>
 
       {/* Required Documents Summary */}
+      {uniqueDocs.length > 0 && (
       <div className="rounded-xl bg-surface-container-low border border-outline-variant p-3 flex flex-col gap-1.5">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
           {t.requiredDocsSummary}
@@ -268,6 +273,7 @@ export function ChecklistCard({
           {uniqueDocs.join(" • ")}
         </p>
       </div>
+      )}
 
       {/* Share / Print Footer */}
       <div className="flex items-center gap-2 pt-2 border-t border-outline-variant mt-auto">

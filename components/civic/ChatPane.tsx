@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   ArrowUp,
   CheckCircle2,
+  ClipboardList,
   FileText,
   HeartHandshake,
   ShieldAlert,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import {
   ChatResponse,
+  ChecklistState,
   Citation,
   DocumentAnalyzeResponse,
   EmotionType,
@@ -26,6 +28,7 @@ import {
   SpeechResponse,
 } from "@/types/api";
 import { cn } from "@/lib/utils";
+import { checklistKey, checklistStrings } from "@/lib/checklistStrings";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VoiceRecorder } from "./VoiceRecorder";
@@ -59,6 +62,45 @@ interface ChatPaneProps {
   onSendVoiceTranscript: (transcript: string) => void;
   onRequestSpeech: (res: ChatResponse) => Promise<SpeechResponse>;
   onSelectCitation: (citation: Citation) => void;
+  /** Current state of every list in the conversation, by checklistKey. */
+  checklists: Record<string, ChecklistState>;
+  openChecklistKey?: string;
+  onToggleChecklist: (key: string) => void;
+}
+
+/** Opens (or closes) the To-Do list that belongs to one message. */
+function MessageTodoButton({
+  checklist,
+  isOpen,
+  onClick,
+}: {
+  checklist: ChecklistState;
+  isOpen: boolean;
+  onClick: () => void;
+}) {
+  const t = checklistStrings(checklist);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={isOpen}
+      title={isOpen ? t.hideTodo : t.openTodo}
+      className={cn(
+        "self-start max-w-full min-h-[38px] inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer",
+        isOpen
+          ? "bg-primary text-on-primary border-primary"
+          : "bg-surface text-primary border-outline-variant hover:border-secondary hover:bg-primary-container"
+      )}
+    >
+      <ClipboardList className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span className="truncate">
+        {t.todo}: {checklist.workflow_title}
+      </span>
+      <span className="font-mono tabular-nums shrink-0">
+        {checklist.completed_count}/{checklist.total_count}
+      </span>
+    </button>
+  );
 }
 
 const WELCOME_COPY: Record<
@@ -269,7 +311,21 @@ export function ChatPane({
   onSendVoiceTranscript,
   onRequestSpeech,
   onSelectCitation,
+  checklists,
+  openChecklistKey,
+  onToggleChecklist,
 }: ChatPaneProps) {
+  const renderTodoButton = (attached?: ChecklistState | null) => {
+    const key = checklistKey(attached);
+    if (!key || !attached) return null;
+    return (
+      <MessageTodoButton
+        checklist={checklists[key] ?? attached}
+        isOpen={openChecklistKey === key}
+        onClick={() => onToggleChecklist(key)}
+      />
+    );
+  };
   const [inputValue, setInputValue] = useState("");
   const [textareaHeight, setTextareaHeight] = useState<number>(38);
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
@@ -573,6 +629,8 @@ export function ChatPane({
                       {msg.docAnalysis.assistant_message}
                     </ReactMarkdown>
                   </div>
+                  {msg.docAnalysis.newly_struck_items.length > 0 &&
+                    renderTodoButton(msg.docAnalysis.checklist_state)}
                 </motion.div>
               );
             }
@@ -760,6 +818,8 @@ export function ChatPane({
                     </div>
                   )}
                 </article>
+
+                {renderTodoButton(res.checklist_state)}
 
                 {/* Quick Replies */}
                 {res.quick_replies.length > 0 && (

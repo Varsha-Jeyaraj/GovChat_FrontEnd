@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
 import { ChatPane, PluginMessageItem } from "./ChatPane";
 import { ChecklistCard } from "./ChecklistCard";
-import { checklistStrings } from "@/lib/checklistStrings";
+import { checklistKey, checklistStrings } from "@/lib/checklistStrings";
 import { CitationDrawer } from "./CitationDrawer";
 
 function subscribePopState(callback: () => void): () => void {
@@ -101,9 +101,12 @@ export const LankaCivicPlugin = forwardRef<
     useState<LanguageCode | null>(null);
 
   const [messages, setMessages] = useState<PluginMessageItem[]>([]);
-  const [checklist, setChecklist] = useState<ChecklistState | undefined>(
-    undefined
+  // Every list in the conversation by checklistKey; messages open the one they belong to
+  const [checklists, setChecklists] = useState<Record<string, ChecklistState>>(
+    {}
   );
+  const [shownKey, setShownKey] = useState<string | undefined>(undefined);
+  const checklist = shownKey ? checklists[shownKey] : undefined;
   const [checklistOpen, setChecklistOpen] = useState<boolean>(true);
   const [newlyStruckItems, setNewlyStruckItems] = useState<string[]>([]);
   const [detectedEmotion, setDetectedEmotion] = useState<
@@ -190,15 +193,18 @@ export const LankaCivicPlugin = forwardRef<
     struckIds: string[],
     autoOpen = true
   ) => {
-    if (!nextState) return;
+    const key = checklistKey(nextState);
+    if (!nextState || !key) return;
+    const prev = checklists[key];
     const prevWasDone =
-      (checklist?.total_count ?? 0) > 0 &&
-      checklist?.completed_count === checklist?.total_count;
+      (prev?.total_count ?? 0) > 0 &&
+      prev?.completed_count === prev?.total_count;
     const nowAllDone =
       nextState.total_count > 0 &&
       nextState.completed_count >= nextState.total_count;
 
-    setChecklist(nextState);
+    setChecklists((all) => ({ ...all, [key]: nextState }));
+    if (autoOpen) setShownKey(key);
     if (nowAllDone && !prevWasDone) {
       toast.custom(
         (toastId) => (
@@ -223,6 +229,7 @@ export const LankaCivicPlugin = forwardRef<
               <button
                 type="button"
                 onClick={() => {
+                  setShownKey(key);
                   setChecklistOpen(true);
                   toast.dismiss(toastId);
                 }}
@@ -317,7 +324,6 @@ export const LankaCivicPlugin = forwardRef<
             detected_language: language === "auto" ? "en" : language,
             detected_emotion: "calm_administrative",
             citations: [],
-            checklist_state: checklist,
             newly_struck_items: [],
             quick_replies: [trimmed],
             confidence: "insufficient_evidence",
@@ -332,7 +338,8 @@ export const LankaCivicPlugin = forwardRef<
 
   const handleNewChat = () => {
     setMessages([]);
-    setChecklist(undefined);
+    setChecklists({});
+    setShownKey(undefined);
     setChecklistOpen(true);
     setNewlyStruckItems([]);
     setDetectedEmotion(undefined);
@@ -363,7 +370,13 @@ export const LankaCivicPlugin = forwardRef<
       setActiveCitation(null);
       setLastAnalyzedDoc(null);
       setNewlyStruckItems([]);
-      setChecklist(detail.checklist_state);
+      const lists =
+        detail.checklists ??
+        (detail.checklist_state ? [detail.checklist_state] : []);
+      setChecklists(
+        Object.fromEntries(lists.map((cl) => [checklistKey(cl), cl]))
+      );
+      setShownKey(checklistKey(detail.checklist_state));
       setChecklistOpen(Boolean(detail.checklist_state));
       if (!embedded && typeof window !== "undefined") {
         window.history.replaceState(
@@ -378,6 +391,9 @@ export const LankaCivicPlugin = forwardRef<
         .find((m) => m.emotion)?.emotion;
       setDetectedEmotion(lastEmotion);
 
+      const lastAnswerId = [...detail.messages]
+        .reverse()
+        .find((m) => m.role === "assistant")?.id;
       const mapped: PluginMessageItem[] = detail.messages.map((m) => {
         if (m.role === "user") {
           return { id: m.id, role: "user", userText: m.content };
@@ -391,7 +407,12 @@ export const LankaCivicPlugin = forwardRef<
             detected_language: m.language,
             detected_emotion: m.emotion || "calm_administrative",
             citations: m.citations || [],
-            checklist_state: detail.checklist_state,
+            // Without per-message links (mock API), the last answer opens the list
+            checklist_state: detail.checklists
+              ? lists.find((cl) => cl.checklist_id === m.checklist_id)
+              : m.id === lastAnswerId
+              ? detail.checklist_state
+              : undefined,
             newly_struck_items: [],
             quick_replies: [],
             confidence: "high",
@@ -463,7 +484,6 @@ export const LankaCivicPlugin = forwardRef<
             detected_language: language === "auto" ? "en" : language,
             detected_emotion: "calm_administrative",
             citations: [],
-            checklist_state: checklist,
             newly_struck_items: [],
             quick_replies: [],
             confidence: "insufficient_evidence",
@@ -526,12 +546,19 @@ export const LankaCivicPlugin = forwardRef<
       const serverState = await client.toggleChecklistStep(
         sessionId,
         stepId,
-        nextCompleted
+        nextCompleted,
+        checklist.checklist_id
       );
       applyChecklistUpdate(serverState, nextCompleted ? [stepId] : [], false);
     } catch {
       // Keep optimistic state if backend session wasn't persisted yet
     }
+  };
+
+  const handleToggleMessageChecklist = (key: string) => {
+    const isShown = checklistOpen && shownKey === key;
+    setShownKey(key);
+    setChecklistOpen(!isShown);
   };
 
   return (
@@ -573,6 +600,9 @@ export const LankaCivicPlugin = forwardRef<
             onSendVoiceTranscript={handleSendVoiceTranscript}
             onRequestSpeech={handleRequestSpeech}
             onSelectCitation={setActiveCitation}
+            checklists={checklists}
+            openChecklistKey={checklistOpen ? shownKey : undefined}
+            onToggleChecklist={handleToggleMessageChecklist}
           />
         </div>
 
@@ -583,6 +613,7 @@ export const LankaCivicPlugin = forwardRef<
             className="hidden md:block md:w-[40%] lg:w-[38%] shrink-0 h-full p-3.5 pl-0 overflow-hidden"
           >
             <ChecklistCard
+              key={shownKey}
               checklist={checklist}
               newlyStruckItems={newlyStruckItems}
               detectedEmotion={detectedEmotion}
@@ -620,6 +651,7 @@ export const LankaCivicPlugin = forwardRef<
               </div>
               <div className="flex-1 min-h-0 overflow-hidden">
                 <ChecklistCard
+              key={shownKey}
                   checklist={checklist}
                   newlyStruckItems={newlyStruckItems}
                   detectedEmotion={detectedEmotion}

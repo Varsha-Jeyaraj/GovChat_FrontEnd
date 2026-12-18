@@ -293,7 +293,8 @@ export class CivicApiClient {
   async toggleChecklistStep(
     sessionId: string,
     stepId: string,
-    completed: boolean
+    completed: boolean,
+    checklistId?: string
   ): Promise<ChecklistState> {
     if (this.useMock) {
       return mockClient.toggleChecklistStep(sessionId, stepId, completed);
@@ -302,7 +303,11 @@ export class CivicApiClient {
       `/api/v1/plugin/checklist/${encodeURIComponent(sessionId)}/toggle`,
       {
         method: "PATCH",
-        body: JSON.stringify({ step_id: stepId, completed }),
+        body: JSON.stringify({
+          step_id: stepId,
+          completed,
+          checklist_id: checklistId,
+        }),
       }
     );
   }

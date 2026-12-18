@@ -56,6 +56,13 @@ const STRINGS = {
   },
 } satisfies Record<ChecklistLanguage, unknown>;
 
+/** Identifies a list on the client (the mock API sends no checklist_id). */
+export function checklistKey(
+  checklist?: Pick<ChecklistState, "checklist_id" | "workflow_id"> | null
+): string | undefined {
+  return checklist ? checklist.checklist_id ?? checklist.workflow_id : undefined;
+}
+
 /** Fixed To-Do labels in the checklist's language (the backend sends the steps already translated). */
 export function checklistStrings(checklist?: Pick<ChecklistState, "language"> | null) {
   return STRINGS[checklist?.language ?? "en"] ?? STRINGS.en;

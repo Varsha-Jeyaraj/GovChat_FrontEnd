@@ -29,6 +29,8 @@ export interface ChecklistStep {
 }
 
 export interface ChecklistState {
+  /** One list per matter; several messages can open the same one. */
+  checklist_id?: string;
   workflow_id: string;
   workflow_title: string;
   pathway_id?: string;
@@ -66,6 +68,8 @@ export interface ChatHistoryMessage {
   language: "en" | "si" | "ta";
   emotion?: EmotionType;
   citations: Citation[];
+  /** The entry of ChatSessionDetailResponse.checklists this message opens. */
+  checklist_id?: string | null;
   created_at: string;
 }
 
@@ -82,6 +86,7 @@ export interface ChatSessionDetailResponse {
   title: string;
   messages: ChatHistoryMessage[];
   checklist_state?: ChecklistState;
+  checklists?: ChecklistState[];
 }
 
 export interface ChatRequest {
@@ -112,6 +117,7 @@ export interface ChatResponse {
 export interface ChecklistToggleRequest {
   step_id: string;
   completed: boolean;
+  checklist_id?: string;
 }
 
 export interface VoiceTurnResponse {
